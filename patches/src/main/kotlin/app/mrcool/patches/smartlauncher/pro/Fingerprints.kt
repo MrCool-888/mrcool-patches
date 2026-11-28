@@ -11,7 +11,7 @@ private object PurchasableItemClassFingerprint : Fingerprint(
     strings = listOf("PurchasableItem(activationString=")
 )
 
-object LifetimePurchasableItemGetFingerprint : Fingerprint(
+object PurchasableItemGetFingerprint : Fingerprint(
     classFingerprint = PurchasableItemClassFingerprint,
     name = "b",
     parameters = listOf(),
