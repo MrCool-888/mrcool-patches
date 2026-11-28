@@ -1,3 +1,9 @@
+## [1.5.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-11-28)
+
+### ✨ New Features
+
+* **SmartLauncher:** add persistent toggle for true app hiding ([d3bbd04](https://github.com/MrCool-888/mrcool-patches/commit/d3bbd043430e0f37eb6365c0eec45263a7f1c34e))
+
 ## [1.5.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-11-28)
 
 ### 🐛 Bug Fixes

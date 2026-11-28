@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-28T18:52:13",
-  "description": "## [1.5.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-11-28)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** prevent Pro patch startup crash on build 029 ([45e2497](https://github.com/MrCool-888/mrcool-patches/commit/45e24977589719dd56156e5d304f50698a6168c5))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.5.0-dev.2/patches-1.5.0-dev.2.mpp",
+  "created_at": "2026-11-28T19:05:42",
+  "description": "## [1.5.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-11-28)\n\n### ✨ New Features\n\n* **SmartLauncher:** add persistent toggle for true app hiding ([d3bbd04](https://github.com/MrCool-888/mrcool-patches/commit/d3bbd043430e0f37eb6365c0eec45263a7f1c34e))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.5.0-dev.3/patches-1.5.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.5.0-dev.2"
+  "version": "1.5.0-dev.3"
 }
