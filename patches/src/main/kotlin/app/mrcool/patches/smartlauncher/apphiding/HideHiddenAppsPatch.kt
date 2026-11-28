@@ -50,9 +50,16 @@ val hideHiddenAppsPatch = bytecodePatch(
         }
 
         // Fallback for drawer styles without an All apps category tab: the page title.
+        // Attach right after the super constructor; p0 is reused for strings later,
+        // which would make the verifier reject the call if injected at the end.
         DrawerPanelFingerprint.apply {
+            val superIndex = method.instructions.indexOfFirst {
+                it.opcode == Opcode.INVOKE_DIRECT &&
+                    (it as ReferenceInstruction).reference.toString().startsWith("Lt35;-><init>")
+            }
+            if (superIndex < 0) throw PatchException("DrawerPanel super constructor not found")
             method.addInstructions(
-                method.instructions.size - 1,
+                superIndex + 1,
                 "invoke-static {p0}, $EXTENSION->attachDrawer(Landroid/view/View;)V"
             )
         }
