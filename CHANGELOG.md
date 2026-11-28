@@ -1,3 +1,9 @@
+## [1.5.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** default true hiding on and widen its gesture target ([519bf1e](https://github.com/MrCool-888/mrcool-patches/commit/519bf1eb185290200267dfe03527e397c62d4c6b))
+
 ## [1.5.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-11-28)
 
 ### ✨ New Features
