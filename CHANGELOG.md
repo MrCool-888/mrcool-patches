@@ -1,3 +1,9 @@
+## [1.5.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.4.1-dev.3...v1.5.0-dev.1) (2026-11-28)
+
+### ✨ New Features
+
+* **SmartLauncher:** support 6.6 build 029 and add true app hiding ([9cd68f4](https://github.com/MrCool-888/mrcool-patches/commit/9cd68f42d07254e70e3869b587668413d9c0d5fe))
+
 ## [1.4.1-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.4.1-dev.2...v1.4.1-dev.3) (2026-11-25)
 
 ### 🐛 Bug Fixes
