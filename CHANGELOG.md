@@ -1,3 +1,9 @@
+## [1.5.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** hold any category bar button for app hiding ([96e5d3e](https://github.com/MrCool-888/mrcool-patches/commit/96e5d3ec8ece0517af8e5a8ef714175eb52cfd64))
+
 ## [1.5.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-11-28)
 
 ### 🐛 Bug Fixes

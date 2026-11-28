@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-28T19:19:02",
-  "description": "## [1.5.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-11-28)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** default true hiding on and widen its gesture target ([519bf1e](https://github.com/MrCool-888/mrcool-patches/commit/519bf1eb185290200267dfe03527e397c62d4c6b))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.5.0-dev.4/patches-1.5.0-dev.4.mpp",
+  "created_at": "2026-11-28T19:26:43",
+  "description": "## [1.5.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-11-28)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** hold any category bar button for app hiding ([96e5d3e](https://github.com/MrCool-888/mrcool-patches/commit/96e5d3ec8ece0517af8e5a8ef714175eb52cfd64))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.5.0-dev.5/patches-1.5.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.5.0-dev.4"
+  "version": "1.5.0-dev.5"
 }
