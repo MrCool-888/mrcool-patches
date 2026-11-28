@@ -9,6 +9,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction22x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction32x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction35c
@@ -16,23 +17,26 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction3rc
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 private const val APPLICATION = "Lcom/localob/messaging/app/LocalObApplication;"
 private const val NOTIFICATIONS = "Lcom/localob/messaging/app/notifications/ChatNotifications;"
 private const val NOTIFICATION_MANAGER = "Landroidx/core/app/NotificationManagerCompat;"
 private const val EMBEDDED_HOOKS = "Lcom/openbubbles/wear/patch/EmbeddedHooks;"
+private const val NATIVE_SEND_RETRY = "Lcom/openbubbles/wear/patch/NativeSendRetry;"
 
 internal fun BytecodePatchContext.addSendTimeoutRetry() {
     val rust = "Lcom/localob/messaging/backend/rust/"
     val parameters = listOf("${rust}SharedPushStateHandle;", "${rust}MessageInst;", "Lkotlin/coroutines/Continuation;")
     val nativeSend = ImmutableMethodReference("${rust}Rust_bridge_androidKt;", "sendMessage", parameters, "Ljava/lang/Object;")
-    val retry = ImmutableMethodReference("Lcom/openbubbles/wear/patch/NativeSendRetry;",
+    val retry = ImmutableMethodReference(NATIVE_SEND_RETRY,
         nativeSend.name, parameters, nativeSend.returnType)
     if (classDefBy(retry.definingClass).methods.none { it == retry && it.accessFlags and 0x9 == 0x9 }) {
         throw PatchException("Expected the native send retry hook")
@@ -53,6 +57,28 @@ internal fun BytecodePatchContext.addSendTimeoutRetry() {
         else -> throw PatchException("Unexpected register usage in native send invocation")
     }
     handover.replaceInstruction(index, replacement)
+}
+
+internal fun BytecodePatchContext.addRetryLabel() {
+    val message = "Lcom/localob/messaging/backend/domain/Message;"
+    val label = ImmutableMethodReference(NATIVE_SEND_RETRY, "sendingLabel", listOf(message), "Ljava/lang/String;")
+    if (classDefBy(NATIVE_SEND_RETRY).methods.none { it == label && it.accessFlags and 0x9 == 0x9 }) {
+        throw PatchException("Expected the native retry label hook")
+    }
+    val parameters = listOf(message, "Z", "Landroidx/compose/runtime/Composer;", "I")
+    val footer = mutableClassDefBy("Lcom/localob/messaging/app/messaging/ConversationViewScreenKt;").methods
+        .single { signature(it) == "DeliveryStatusText(${parameters.joinToString("")})V" && it.accessFlags and 0x8 != 0 }
+    val implementation = footer.implementation ?: throw PatchException("Missing native delivery label body")
+    val instructions = implementation.instructions
+    val index = instructions.indices.singleOrNull {
+        val instruction = instructions[it]
+        instruction.opcode in setOf(Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO) &&
+            ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string == "Sending\u2026"
+    } ?: throw PatchException("Expected one Sending label in the outgoing delivery footer")
+    val result = (instructions[index] as OneRegisterInstruction).registerA
+    val messageRegister = implementation.registerCount - parameters.size
+    footer.replaceInstruction(index, BuilderInstruction3rc(Opcode.INVOKE_STATIC_RANGE, messageRegister, 1, label))
+    implementation.addInstruction(index + 1, BuilderInstruction11x(Opcode.MOVE_RESULT_OBJECT, result))
 }
 
 internal fun BytecodePatchContext.skipBackendInRestartProcess() {

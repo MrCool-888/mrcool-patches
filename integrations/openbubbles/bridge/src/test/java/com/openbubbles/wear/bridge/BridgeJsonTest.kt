@@ -114,7 +114,7 @@ class BridgeJsonTest {
 
     @Test
     fun outgoingHistoryPreservesBackendDeliveryStatus() {
-        for (status in listOf("sending", "sent", "delivered", "read", "failed")) {
+        for (status in listOf("sending", "retrying", "sent", "delivered", "read", "failed")) {
             val json = JSONObject().put("id", "iMessage;+;group")
                 .put("messages", org.json.JSONArray().put(JSONObject()
                     .put("id", "failed-group-message").put("text", "Group message")

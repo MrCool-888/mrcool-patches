@@ -17,7 +17,7 @@ import org.json.JSONObject
  */
 internal object BridgeJson {
     private const val PREFIX = "chat_"
-    private val DELIVERY_STATUSES = setOf("sending", "sent", "delivered", "read", "failed")
+    private val DELIVERY_STATUSES = setOf("sending", "retrying", "sent", "delivered", "read", "failed")
     private val AVATAR_ID = Regex("avatar-[0-9a-f]{64}")
 
     fun canonicalId(raw: String?): String? {

@@ -80,6 +80,7 @@ val openBubblesWearBridgePatch = bytecodePatch(
     execute {
         addEmbeddedHooks()
         addSendTimeoutRetry()
+        addRetryLabel()
         val service = classDefByOrNull(SERVICE_CLASS)
             ?: throw PatchException("Embedded WearBridgeService is missing")
         if (service.superclass != "Lcom/google/android/gms/wearable/WearableListenerService;") {

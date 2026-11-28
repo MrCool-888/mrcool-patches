@@ -138,6 +138,14 @@ object BridgeCoordinator {
     fun threadFor(threadId: String): WireThread? =
         if (!initialized) null else store.get(threadId)?.let(::decorate)
 
+    internal fun refreshSendStatus(threadId: String) {
+        if (!initialized || !prefs.relayEnabled || !Protocol.isChatGuid(threadId)) return
+        threadPayload(threadId) { payload ->
+            val thread = payload.thread
+            if (payload.error == null && thread?.id == threadId) publishThreadUpdate(thread)
+        }
+    }
+
     fun threadPayload(threadId: String, callback: (ThreadPayload) -> Unit) {
         if (!initialized) {
             callback(ThreadPayload(error = "The bridge is still starting."))

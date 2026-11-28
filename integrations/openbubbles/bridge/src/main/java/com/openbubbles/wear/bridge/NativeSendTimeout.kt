@@ -13,14 +13,20 @@ internal suspend fun retryNativeSendTimeout(
     attempt: NativeSendAttempt,
     isTimeout: (Exception) -> Boolean,
     stillPending: () -> Boolean,
+    onRetrying: (Boolean) -> Unit,
 ): Boolean {
     try {
         return attempt.send()
     } catch (error: Exception) {
         if (!isTimeout(error)) throw error
-        delay(3_000)
-        if (!stillPending()) throw error
-        currentCoroutineContext().ensureActive()
-        return attempt.send()
+        try {
+            onRetrying(true)
+            delay(3_000)
+            if (!stillPending()) throw error
+            currentCoroutineContext().ensureActive()
+            return attempt.send()
+        } finally {
+            onRetrying(false)
+        }
     }
 }

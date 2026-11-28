@@ -1236,6 +1236,7 @@ final class BridgeOps {
                             state instanceof DeliveryState.Delivered || state instanceof DeliveryState.DeliveredQuietly ? "delivered" :
                             state instanceof DeliveryState.Sending ? "sending" : state instanceof DeliveryState.Sent ? "sent" : null;
                 }
+                if ("sending".equals(status) && NativeSendRetry.isRetrying(message.getGuid())) status = "retrying";
                 if (status != null) out.put("status", status);
             } catch (Throwable t) {
                 Log.d(TAG, "Message delivery status unavailable", t);
