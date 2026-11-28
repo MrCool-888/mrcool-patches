@@ -13,3 +13,17 @@ internal object CategoryBarFingerprint : Fingerprint(
     parameters = listOf(),
     returnType = "V"
 )
+
+internal object DrawerItemTouchFingerprint : Fingerprint(
+    definingClass = "Lxf3;",
+    name = "onTouch",
+    parameters = listOf("Landroid/view/View;", "Landroid/view/MotionEvent;"),
+    returnType = "Z"
+)
+
+internal object HiddenAppsActivityFingerprint : Fingerprint(
+    definingClass = "Lginlemon/flower/preferences/activities/HiddenAppsActivity;",
+    name = "onCreate",
+    parameters = listOf("Landroid/os/Bundle;"),
+    returnType = "V"
+)

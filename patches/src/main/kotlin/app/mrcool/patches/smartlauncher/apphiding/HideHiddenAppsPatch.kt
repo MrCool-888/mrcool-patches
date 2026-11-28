@@ -1,56 +1,67 @@
 package app.mrcool.patches.smartlauncher.apphiding
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import app.mrcool.patches.smartlauncher.shared.signature.disableSignatureCheckPatch
 import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
 import app.mrcool.patches.smartlauncher.smartLauncher
 
-private const val HIDDEN_APPS_MENU_ID = 0x7f13035a
+private const val EXTENSION = "Lapp/mrcool/extension/smartlauncher/HiddenApps;"
 
 @Suppress("unused")
 val hideHiddenAppsPatch = bytecodePatch(
     name = "True app hiding",
-    description = "Removes the Hidden apps entry from the App page menu and opens it with a 2-second long-press on the All apps tab."
+    description = "Adds a Hidden apps toggle to the launcher settings. While enabled, the App page menu entry is removed and a 2-second hold on All apps opens it."
 ) {
     compatibleWith(smartLauncher)
     dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch)
 
     execute {
-        // The menu list already contains the Hidden apps item; drop it from the array
-        // passed to listOf while keeping the preceding Private space/Settings item.
+        // Filter the finished menu list at runtime so the entry comes back as soon as
+        // the settings toggle is turned off.
         AppPageMenuFingerprint.apply {
-            val hiddenIndex = method.instructions.indexOfFirst {
-                it is NarrowLiteralInstruction && it.narrowLiteral == HIDDEN_APPS_MENU_ID
+            val menuIndex = method.instructions.indexOfLast {
+                it.opcode == Opcode.NEW_INSTANCE &&
+                    (it as ReferenceInstruction).reference.toString() == "Lku8;"
             }
-            if (hiddenIndex < 0) throw PatchException("Hidden apps menu item not found")
-
-            val arrayIndex = (hiddenIndex until method.instructions.size).firstOrNull {
-                method.instructions[it].opcode == Opcode.FILLED_NEW_ARRAY
-            } ?: throw PatchException("Hidden apps menu group not found")
-            val array = method.instructions[arrayIndex] as? Instruction35c
-            if (array == null || array.registerCount != 2) {
-                throw PatchException("Unexpected Hidden apps menu group")
-            }
-            method.replaceInstruction(
-                arrayIndex,
-                "filled-new-array {v${array.registerC}}, [Lmu8;"
-            )
+            if (menuIndex < 0) throw PatchException("App page menu not found")
+            method.addInstructions(menuIndex, "invoke-static {v0}, $EXTENSION->filterMenu(Ljava/util/List;)V")
         }
 
-        // The first category tab is the All apps tab. Give it a hold gesture while
-        // leaving normal taps to the stock category switching code.
+        // Custom-drawn category bar: track the hold on the bar and only arm it over tab 0.
         CategoryBarFingerprint.apply {
             method.addInstructions(
                 method.instructions.size - 1,
-                "invoke-static {p0}, Lapp/mrcool/extension/smartlauncher/HiddenApps;" +
-                    "->attachLongPress(Landroid/view/ViewGroup;)V"
+                "invoke-static {p0}, $EXTENSION->attachLongPress(Landroid/view/ViewGroup;)V"
+            )
+        }
+
+        // Labelled category tabs: give the stock touch listener a chance to see the hold.
+        DrawerItemTouchFingerprint.apply {
+            method.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range {p1 .. p2}, $EXTENSION->handleItemTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
+                    move-result v0
+                    if-eqz v0, :stock
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+                ExternalLabel("stock", method.instructions.first())
+            )
+        }
+
+        // Add the persistent toggle to the Manage hidden apps screen.
+        HiddenAppsActivityFingerprint.apply {
+            method.addInstructions(
+                method.instructions.size - 1,
+                "invoke-static {p0}, $EXTENSION->installToggle(Landroid/app/Activity;)V"
             )
         }
     }
