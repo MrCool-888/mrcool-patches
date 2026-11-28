@@ -27,3 +27,10 @@ internal object HiddenAppsActivityFingerprint : Fingerprint(
     parameters = listOf("Landroid/os/Bundle;"),
     returnType = "V"
 )
+
+internal object DrawerPanelFingerprint : Fingerprint(
+    definingClass = "Lginlemon/flower/panels/drawer/DrawerPanel;",
+    name = "<init>",
+    parameters = listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;"),
+    returnType = "V"
+)

@@ -28,7 +28,9 @@ public final class HiddenApps {
     private static final String KEY_HIDE_MENU = "hide_menu";
     private static final String TOGGLE_TAG = "mrcool_hidden_apps_toggle";
     private static final int HIDDEN_APPS_ID = 2131952474;
+    private static final int APP_PAGE_TITLE_ID = 2131361870;
     private static final WeakHashMap<View, HoldState> HOLD_STATES = new WeakHashMap<>();
+    private static final WeakHashMap<View, Boolean> ATTACHED = new WeakHashMap<>();
 
     private static Context application;
 
@@ -36,8 +38,8 @@ public final class HiddenApps {
 
     public static boolean isEnabled(Context context) {
         Context app = applicationContext(context);
-        return app != null && app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean(KEY_HIDE_MENU, false);
+        return app == null || app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_HIDE_MENU, true);
     }
 
     private static void setEnabled(Context context, boolean enabled) {
@@ -86,8 +88,8 @@ public final class HiddenApps {
     }
 
     /** Removes the stock Hidden apps entry while the feature is enabled. */
-    public static void filterMenu(List<?> menu) {
-        if (menu == null || !isEnabled(null)) return;
+    public static void filterMenu(Context context, List<?> menu) {
+        if (menu == null || !isEnabled(context)) return;
         removeHiddenEntries(menu);
     }
 
@@ -123,6 +125,7 @@ public final class HiddenApps {
 
     /** Long-press handling for the custom-drawn category bar. */
     public static void attachLongPress(ViewGroup categoryBar) {
+        attachTitle(categoryBar.getRootView());
         if (categoryBar.getChildCount() == 0) return;
 
         View allApps = categoryBar.getChildAt(0);
@@ -163,10 +166,29 @@ public final class HiddenApps {
         });
     }
 
+    /** Fallback for app drawer styles without a usable All apps category tab. */
+    public static void attachDrawer(View drawer) {
+        drawer.post(() -> attachTitle(drawer.getRootView()));
+    }
+
+    private static void attachTitle(View root) {
+        View title = root.findViewById(APP_PAGE_TITLE_ID);
+        if (!(title instanceof TextView)) return;
+        if (!isAllAppsView(title, title.getContext())) return;
+        if (ATTACHED.put(title, Boolean.TRUE) != null) return;
+        title.setOnTouchListener(HiddenApps::handleHold);
+    }
+
     /** Long-press handling for the labelled category tabs. */
     public static boolean handleItemTouch(View view, MotionEvent event) {
         Context context = view.getContext();
-        if (!isEnabled(context) || !isAllAppsTab(view, context)) return false;
+        if (!isEnabled(context) || !isAllAppsView(view, context)) return false;
+        return handleHold(view, event);
+    }
+
+    private static boolean handleHold(View view, MotionEvent event) {
+        Context context = view.getContext();
+        if (!isEnabled(context)) return false;
 
         HoldState state = HOLD_STATES.get(view);
         if (state == null) {
@@ -199,7 +221,7 @@ public final class HiddenApps {
         }
     }
 
-    private static boolean isAllAppsTab(View view, Context context) {
+    private static boolean isAllAppsView(View view, Context context) {
         if (!(view instanceof TextView)) return false;
         int id = context.getResources().getIdentifier("all_apps", "string", context.getPackageName());
         String expected = id != 0 ? context.getString(id) : "All apps";

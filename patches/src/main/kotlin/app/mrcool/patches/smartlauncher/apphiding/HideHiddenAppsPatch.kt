@@ -31,7 +31,14 @@ val hideHiddenAppsPatch = bytecodePatch(
                     (it as ReferenceInstruction).reference.toString() == "Lku8;"
             }
             if (menuIndex < 0) throw PatchException("App page menu not found")
-            method.addInstructions(menuIndex, "invoke-static {v0}, $EXTENSION->filterMenu(Ljava/util/List;)V")
+            method.addInstructions(
+                menuIndex,
+                """
+                    invoke-static {}, Lsz1;->y()Lginlemon/flower/App;
+                    move-result-object v1
+                    invoke-static {v1, v0}, $EXTENSION->filterMenu(Landroid/content/Context;Ljava/util/List;)V
+                """.trimIndent()
+            )
         }
 
         // Custom-drawn category bar: track the hold on the bar and only arm it over tab 0.
@@ -39,6 +46,14 @@ val hideHiddenAppsPatch = bytecodePatch(
             method.addInstructions(
                 method.instructions.size - 1,
                 "invoke-static {p0}, $EXTENSION->attachLongPress(Landroid/view/ViewGroup;)V"
+            )
+        }
+
+        // Fallback for drawer styles without an All apps category tab: the page title.
+        DrawerPanelFingerprint.apply {
+            method.addInstructions(
+                method.instructions.size - 1,
+                "invoke-static {p0}, $EXTENSION->attachDrawer(Landroid/view/View;)V"
             )
         }
 
