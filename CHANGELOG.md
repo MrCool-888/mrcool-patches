@@ -1,3 +1,9 @@
+## [1.5.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.5...v1.5.0-dev.6) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** avoid DrawerPanel verifier error ([a02059a](https://github.com/MrCool-888/mrcool-patches/commit/a02059aecabdf65f39a34d42b31f2fe399c5a5e3))
+
 ## [1.5.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-11-28)
 
 ### 🐛 Bug Fixes
