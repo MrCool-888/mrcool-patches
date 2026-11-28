@@ -128,7 +128,6 @@ public final class HiddenApps {
         attachTitle(categoryBar.getRootView());
         if (categoryBar.getChildCount() == 0) return;
 
-        View allApps = categoryBar.getChildAt(0);
         Rect bounds = new Rect();
         Handler handler = new Handler(Looper.getMainLooper());
         int slop = ViewConfiguration.get(categoryBar.getContext()).getScaledTouchSlop();
@@ -139,9 +138,8 @@ public final class HiddenApps {
         categoryBar.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    allApps.getHitRect(bounds);
                     armed[0] = isEnabled(categoryBar.getContext())
-                            && bounds.contains((int) event.getX(), (int) event.getY());
+                            && isInsideAnyChild(categoryBar, event.getX(), event.getY(), bounds);
                     if (armed[0]) {
                         down[0] = event.getX();
                         down[1] = event.getY();
@@ -166,6 +164,14 @@ public final class HiddenApps {
         });
     }
 
+    private static boolean isInsideAnyChild(ViewGroup group, float x, float y, Rect bounds) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            group.getChildAt(i).getHitRect(bounds);
+            if (bounds.contains((int) x, (int) y)) return true;
+        }
+        return false;
+    }
+
     /** Fallback for app drawer styles without a usable All apps category tab. */
     public static void attachDrawer(View drawer) {
         drawer.post(() -> attachTitle(drawer.getRootView()));
@@ -181,8 +187,7 @@ public final class HiddenApps {
 
     /** Long-press handling for the labelled category tabs. */
     public static boolean handleItemTouch(View view, MotionEvent event) {
-        Context context = view.getContext();
-        if (!isEnabled(context) || !isAllAppsView(view, context)) return false;
+        if (!isEnabled(view.getContext())) return false;
         return handleHold(view, event);
     }
 
