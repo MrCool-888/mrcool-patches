@@ -1,3 +1,9 @@
+## [1.5.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** prevent Pro patch startup crash on build 029 ([45e2497](https://github.com/MrCool-888/mrcool-patches/commit/45e24977589719dd56156e5d304f50698a6168c5))
+
 ## [1.5.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.4.1-dev.3...v1.5.0-dev.1) (2026-11-28)
 
 ### ✨ New Features
