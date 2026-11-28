@@ -46,6 +46,11 @@ private val verifyBackendPatch = bytecodePatch {
     }
 }
 
+private val sharedExtensionPatch = bytecodePatch {
+    dependsOn(verifyBackendPatch)
+    extendWith("openbubbles-wear.mpe")
+}
+
 private val settingsManifestPatch = resourcePatch {
     dependsOn(verifyBackendPatch)
     execute {
@@ -54,8 +59,7 @@ private val settingsManifestPatch = resourcePatch {
 }
 
 internal val sharedSettingsPatch = bytecodePatch {
-    dependsOn(settingsManifestPatch)
-    extendWith("openbubbles-wear.mpe")
+    dependsOn(settingsManifestPatch, sharedExtensionPatch)
     execute {
         skipBackendInRestartProcess()
         addSettingsMenu()
@@ -72,15 +76,13 @@ private val bridgeManifestPatch = resourcePatch {
 @Suppress("unused")
 val openBubblesWearBridgePatch = bytecodePatch(
     name = "Wear companion bridge",
-    description = "Embeds the Wear companion in OpenBubbles, adds a background notification control, and retries native iMessage send timeouts once.",
+    description = "Embeds the Wear companion in OpenBubbles and adds a background notification control.",
 ) {
     compatibleWith(openBubblesCompatibility)
     // Check the original backend before extension merging can mask missing classes.
     dependsOn(bridgeManifestPatch)
     execute {
         addEmbeddedHooks()
-        addSendTimeoutRetry()
-        addRetryLabel()
         val service = classDefByOrNull(SERVICE_CLASS)
             ?: throw PatchException("Embedded WearBridgeService is missing")
         if (service.superclass != "Lcom/google/android/gms/wearable/WearableListenerService;") {
@@ -101,6 +103,19 @@ val openBubblesWearBridgePatch = bytecodePatch(
             "update(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
             "delete(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I",
         ), provider.methods.map { "${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" }.toSet())
+    }
+}
+
+@Suppress("unused")
+val openBubblesSendRetryPatch = bytecodePatch(
+    name = "Retry iMessage send timeouts",
+    description = "Retries a pending iMessage once after a native send timeout and shows Retrying during the attempt.",
+) {
+    compatibleWith(openBubblesCompatibility)
+    dependsOn(sharedExtensionPatch)
+    execute {
+        addSendTimeoutRetry()
+        addRetryLabel()
     }
 }
 
