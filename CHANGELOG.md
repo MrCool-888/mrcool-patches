@@ -1,3 +1,9 @@
+## [1.5.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.6...v1.5.0-dev.7) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** make true app hiding work in the drawer ([e8ca802](https://github.com/MrCool-888/mrcool-patches/commit/e8ca802f86d76b53edaa586adbf10872a5eb6dcb))
+
 ## [1.5.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.5...v1.5.0-dev.6) (2026-11-28)
 
 ### 🐛 Bug Fixes
