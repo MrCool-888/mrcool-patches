@@ -3,6 +3,7 @@ package com.openbubbles.wear.patch;
 import android.util.Log;
 import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
+import com.localob.messaging.backend.AppContext;
 import com.localob.messaging.backend.db.Database;
 import com.localob.messaging.backend.db.Message;
 import com.localob.messaging.backend.db.Message_;
@@ -40,7 +41,8 @@ public final class NativeSendRetry {
         String guid = message.getId();
         return NativeSendTimeoutKt.retryNativeSendTimeout(
                 next -> Rust_bridge_androidKt.sendMessage(session, message, next),
-                NativeSendRetry::isNativeTimeout, () -> pendingMessage(guid) != null,
+                error -> isNativeTimeout(error) && retryEnabled(),
+                () -> retryEnabled() && pendingMessage(guid) != null,
                 retrying -> {
                     setRetrying(guid, retrying);
                     return Unit.INSTANCE;
@@ -50,6 +52,15 @@ public final class NativeSendRetry {
     static boolean isNativeTimeout(Exception error) {
         return error instanceof RustBridgeException.Other
                 && "Send timeout; try again".equals(((RustBridgeException.Other) error).getV1());
+    }
+
+    private static boolean retryEnabled() {
+        try {
+            return PatchSettings.isSendRetryEnabled(AppContext.INSTANCE.getContext());
+        } catch (RuntimeException error) {
+            Log.w("OpenBubblesWear", "Could not read the send retry setting");
+            return false;
+        }
     }
 
     public static String sendingLabel(com.localob.messaging.backend.domain.Message message) {

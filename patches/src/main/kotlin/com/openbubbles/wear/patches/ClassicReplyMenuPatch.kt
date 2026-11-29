@@ -17,7 +17,6 @@ import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22x
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
-import org.w3c.dom.Element
 
 private const val APP = "Lcom/localob/messaging/app/messaging/"
 private const val DOMAIN = "Lcom/localob/messaging/backend/domain/"
@@ -38,14 +37,7 @@ private const val INSTALLED = "com.openbubbles.wear.patch.CLASSIC_REPLY_MENU"
 
 private val classicReplyManifestPatch = resourcePatch {
     execute {
-        document("AndroidManifest.xml").use { document ->
-            val applications = document.getElementsByTagName("application")
-            if (applications.length != 1) throw PatchException("Expected one application in the manifest")
-            (applications.item(0) as Element).appendChild(document.createElement("meta-data").apply {
-                setAttributeNS(ANDROID_NS, "android:name", INSTALLED)
-                setAttributeNS(ANDROID_NS, "android:value", "true")
-            })
-        }
+        document("AndroidManifest.xml").use { addPatchMarker(it, INSTALLED) }
     }
 }
 

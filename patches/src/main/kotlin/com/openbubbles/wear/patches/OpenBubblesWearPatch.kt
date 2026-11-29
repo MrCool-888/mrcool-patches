@@ -12,6 +12,7 @@ private const val MEDIA_PROVIDER_CLASS = "Lcom/openbubbles/wear/patch/CompanionM
 private const val OPENBUBBLES_PACKAGE = "com.openbubbles.messaging"
 private const val OPENBUBBLES_VERSION = "2.0.0"
 private const val OPENBUBBLES_BUILD = 20002296
+private const val SEND_RETRY_INSTALLED = "com.openbubbles.wear.patch.SEND_RETRY"
 
 internal val openBubblesCompatibility = Compatibility(
     packageName = OPENBUBBLES_PACKAGE,
@@ -106,13 +107,19 @@ val openBubblesWearBridgePatch = bytecodePatch(
     }
 }
 
+private val sendRetryManifestPatch = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { addPatchMarker(it, SEND_RETRY_INSTALLED) }
+    }
+}
+
 @Suppress("unused")
 val openBubblesSendRetryPatch = bytecodePatch(
     name = "Retry iMessage send timeouts",
-    description = "Retries a pending iMessage once after a native send timeout and shows Retrying during the attempt.",
+    description = "Retries a pending iMessage once after a native send timeout and adds a switch in OpenBubbles Settings → Morphe patches.",
 ) {
     compatibleWith(openBubblesCompatibility)
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedSettingsPatch, sendRetryManifestPatch)
     execute {
         addSendTimeoutRetry()
         addRetryLabel()
