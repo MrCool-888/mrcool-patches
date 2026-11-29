@@ -1,3 +1,11 @@
+## [1.5.0-dev.8](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.7...v1.5.0-dev.8) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** add a runtime switch for send-timeout retries ([3d1a1ed](https://github.com/MrCool-888/mrcool-patches/commit/3d1a1ed7549a5fe7608272f248feb08a6169045b))
+* **OpenBubbles:** let Morphe select send-timeout retry separately ([7374bec](https://github.com/MrCool-888/mrcool-patches/commit/7374bec59e6383926634a3a4e82c8d8243e85c74))
+* **OpenBubbles:** show status during automatic send retries ([9bf2698](https://github.com/MrCool-888/mrcool-patches/commit/9bf269824f9d7e8d93823ec78862fb684423e29c))
+
 ## [1.5.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0-dev.6...v1.5.0-dev.7) (2026-11-29)
 
 ### 🐛 Bug Fixes
