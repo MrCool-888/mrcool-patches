@@ -1,3 +1,9 @@
+## [1.6.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0...v1.6.0-dev.1) (2026-11-30)
+
+### ✨ New Features
+
+* **WallpaperStudio:** unlock Pro and remove paywall and analytics ([32934c1](https://github.com/MrCool-888/mrcool-patches/commit/32934c16a29da89f4a802e1c6c4556fdecdb808f))
+
 ## [1.5.0](https://github.com/MrCool-888/mrcool-patches/compare/v1.4.0...v1.5.0) (2026-11-29)
 
 ### ✨ New Features
