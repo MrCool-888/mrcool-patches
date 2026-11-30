@@ -99,6 +99,11 @@ XAPK (or a merged APK) and sign the result with a consistent key. The APKPure XA
 only an `armeabi-v7a` ABI split, so 64-bit-only devices need a matching `arm64_v8a`
 split; see [build 005 validation](docs/VALIDATION-IPS-2.5.0.md).
 
+The Wallpaper Studio patch unlocks Pro on **1.0 build 012** (version code 100120),
+closes the paywall, and disables Firebase Analytics collection. Play Billing and
+stored purchase data are untouched; see
+[build 012 validation](docs/VALIDATION-WALLPAPER-STUDIO-1.0.012.md).
+
 
 ## Build
 
