@@ -40,7 +40,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 **🎯 Supported versions:**
 
-| 6.6 build 029 |
+| 6.6 build 030 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
