@@ -1,3 +1,9 @@
+## [1.6.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.0-dev.1...v1.6.0-dev.2) (2026-12-01)
+
+### ✨ New Features
+
+* **SmartLauncher:** support 6.6 build 030 ([c42570b](https://github.com/MrCool-888/mrcool-patches/commit/c42570b79923be343023599653dd96f5b08dadf2))
+
 ## [1.6.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0...v1.6.0-dev.1) (2026-11-30)
 
 ### ✨ New Features
