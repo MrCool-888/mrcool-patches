@@ -1,3 +1,9 @@
+## [1.6.1-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.0...v1.6.1-dev.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** unlock features gated on LicenseStatus ([db44231](https://github.com/MrCool-888/mrcool-patches/commit/db4423199023f8de1bc73e8c17894cf027c65489))
+
 ## [1.6.0](https://github.com/MrCool-888/mrcool-patches/compare/v1.5.0...v1.6.0) (2026-12-01)
 
 ### ✨ New Features
