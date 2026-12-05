@@ -27,7 +27,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 |----------|----------------|-----------|
 | [Classic reply menu](#classic-reply-menu) | Adds inline replies and a separate swipe direction switch in OpenBubbles Settings → Morphe patches. |  |
 | [Ready for messages notification control](#ready-for-messages-notification-control) | Adds a setting to hide or show the background connection notification independently of the Wear bridge. |  |
-| [Retry iMessage send timeouts](#retry-imessage-send-timeouts) | Retries a pending iMessage once after a native send timeout and adds a switch in OpenBubbles Settings → Morphe patches. |  |
+| [Retry iMessage send timeouts](#retry-imessage-send-timeouts) | Automatically resends a timed-out iMessage as a new message once and replaces the failed bubble. Adds a switch in OpenBubbles Settings → Morphe patches. |  |
 | [Wear companion bridge](#wear-companion-bridge) | Embeds the Wear companion in OpenBubbles and adds a background notification control. |  |
 
 </details>
