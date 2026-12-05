@@ -1,3 +1,9 @@
+## [1.6.1-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.1-dev.2...v1.6.1-dev.3) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** resend timed-out iMessages as new messages ([9f565ac](https://github.com/MrCool-888/mrcool-patches/commit/9f565aca2d7ad9dc5c6135985415e510556270e0))
+
 ## [1.6.1-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.1-dev.1...v1.6.1-dev.2) (2026-12-04)
 
 ### 🐛 Bug Fixes
