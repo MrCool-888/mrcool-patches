@@ -1,3 +1,9 @@
+## [1.7.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.1...v1.7.0-dev.1) (2026-12-09)
+
+### ✨ New Features
+
+* **IconPackStudio:** support 2.5 build 007 ([b2c92cb](https://github.com/MrCool-888/mrcool-patches/commit/b2c92cb139c8b5f30e852bd8355f306adc66c1b3))
+
 ## [1.6.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.0...v1.6.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
