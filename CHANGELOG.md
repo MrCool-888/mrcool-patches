@@ -1,3 +1,9 @@
+## [1.7.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-11)
+
+### ✨ New Features
+
+* **Smart Launcher:** auto-lock home screen editing ([#29](https://github.com/MrCool-888/mrcool-patches/issues/29)) ([0678180](https://github.com/MrCool-888/mrcool-patches/commit/067818041ad15edf696b2d6933a0d6589feb49e4))
+
 ## [1.7.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.1...v1.7.0-dev.1) (2026-12-09)
 
 ### ✨ New Features
