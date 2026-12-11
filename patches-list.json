@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.7.0-dev.2",
+  "version": "1.7.0-dev.3",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
-      "description": "Re-locks home screen editing after a configurable timeout (15 minutes by default) or when the screen turns off.",
+      "description": "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -31,7 +31,7 @@
         {
           "key": "timeoutMinutes",
           "title": "Re-lock after (minutes)",
-          "description": "Time after editing is unlocked. Set to 0 to turn off the timer.",
+          "description": "Initial time after editing is unlocked. Set to 0 to turn off the timer. You can change this in Smart Launcher settings.",
           "required": false,
           "type": "kotlin.Int",
           "default": 15,
@@ -40,7 +40,7 @@
         {
           "key": "lockOnScreenOff",
           "title": "Re-lock when the screen turns off",
-          "description": "Automatically re-locks when the device goes to sleep, even if the timer is still running.",
+          "description": "Initial screen-off setting. You can change this in Smart Launcher settings.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
