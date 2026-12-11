@@ -88,6 +88,23 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 <!-- PATCHES_END -->
 
+## Patch usage
+
+### Auto-lock home screen editing
+
+For Smart Launcher 6.6 build 030, select the optional patch in Morphe to enable auto-lock by default.
+Editing re-locks 15 minutes after you manually unlock it or when the screen turns off, whichever comes first.
+Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
+toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
+
+### Icon Pack Studio
+
+Use the universal **2.5 build 007 Unrestricted** APK (version code 250070). Select **Unlock Pro**
+in Morphe to unlock Pro features and Pro community packs and hide the **Get Pro** upsell.
+[Build 007 validation](docs/VALIDATION-IPS-2.5.0.md)
+
+### OpenBubbles
+
 The watch app is developed separately in [OB-wearos](https://github.com/MrCool-888/OB-wearos).
 The OpenBubbles bridge is embedded in the patched phone app; no standalone phone companion is built.
 The Ready for messages notification control can be selected without the Wear bridge. Open OpenBubbles
@@ -100,7 +117,7 @@ Select **Classic reply menu** in Morphe to add two switches under **OpenBubbles 
 **Reverse swipe-to-reply** makes incoming messages swipe left and outgoing messages swipe right, with either reply view.
 Both switches default to on. Tap **Restart OpenBubbles** after changing either switch.
 
-### OpenBubbles compatibility
+#### OpenBubbles compatibility
 
 The current OpenBubbles patches target **2.0.0, version code 20002296** on ARM64 and ARMv7. For a 64-bit-only phone, use the ARM64 app bundle with its matching ABI and density splits. Older patch releases retain their original build requirements.
 
@@ -110,12 +127,7 @@ The Wear companion bridge sends watch notifications while the phone is locked an
 
 The bridge serves each image in a photo collection on demand. OpenBubbles Wear 3.2.0-dev.3 adds the collection viewer.
 
-The Icon Pack Studio patch unlocks Pro on **2.5 build 005** (version code 250050). It forces the
-app's paid-state check and hides the community `Get Pro` upsell without touching stored
-purchase data or Play Billing, so a real subscription is neither required nor simulated. Apply it to the base APK from the official
-XAPK (or a merged APK) and sign the result with a consistent key. The APKPure XAPK ships
-only an `armeabi-v7a` ABI split, so 64-bit-only devices need a matching `arm64_v8a`
-split; see [build 005 validation](docs/VALIDATION-IPS-2.5.0.md).
+### Wallpaper Studio
 
 The Wallpaper Studio patch unlocks Pro on **1.0 build 012** (version code 100120),
 closes the paywall, and disables Firebase Analytics collection. Play Billing and
@@ -135,8 +147,7 @@ GitHub Actions uses the template's repository-scoped token. Keep personal creden
 
 The bundle is `patches/build/libs/patches-<version>.mpp`. Apply it with Morphe Desktop/Manager.
 Add this repository as a patch source in Morphe Manager to receive updates.
-The release includes the combined `.mpp`, patched Smart Launcher and OpenBubbles phone APKs,
-the matching watch APK, and SHA-256 checksums.
+Each release includes the combined `.mpp`. Check the release's asset list for any signed APKs and SHA-256 checksums.
 Smart Launcher release APKs keep the signing key used by the supplied build 024 APK.
 OpenBubbles phone/watch APKs keep their separate, existing shared key.
 The public certificate pins are in `apk-signing-certificates.json`; private keys stay local.
