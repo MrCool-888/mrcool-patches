@@ -12,6 +12,8 @@ import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
 import app.mrcool.patches.smartlauncher.smartLauncher
 import com.android.tools.smali.dexlib2.Opcode
 
+internal const val AUTO_LOCK_EXTENSION = "Lapp/mrcool/extension/smartlauncher/HomeScreenAutoLock;"
+
 private object LauncherApplicationCreateFingerprint : Fingerprint(
     definingClass = "Lginlemon/flowerfree/SLApp;",
     name = "onCreate",
@@ -22,7 +24,7 @@ private object LauncherApplicationCreateFingerprint : Fingerprint(
 @Suppress("unused")
 val autoLockHomeScreenPatch = bytecodePatch(
     name = "Auto-lock home screen editing",
-    description = "Re-locks home screen editing after a configurable timeout (15 minutes by default) or when the screen turns off.",
+    description = "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
     default = false
 ) {
     compatibleWith(smartLauncher)
@@ -32,20 +34,19 @@ val autoLockHomeScreenPatch = bytecodePatch(
         key = "timeoutMinutes",
         default = 15,
         title = "Re-lock after (minutes)",
-        description = "Time after editing is unlocked. Set to 0 to turn off the timer.",
+        description = "Initial time after editing is unlocked. Set to 0 to turn off the timer. You can change this in Smart Launcher settings.",
         validator = { it != null && it >= 0 }
     )
     val lockOnScreenOff by booleanOption(
         key = "lockOnScreenOff",
         default = true,
         title = "Re-lock when the screen turns off",
-        description = "Automatically re-locks when the device goes to sleep, even if the timer is still running."
+        description = "Initial screen-off setting. You can change this in Smart Launcher settings."
     )
 
     execute {
         val timeout = timeoutMinutes ?: 15
         val screenOff = lockOnScreenOff ?: true
-        if (timeout == 0 && !screenOff) return@execute
 
         val method = LauncherApplicationCreateFingerprint.method
         val returnIndex = method.instructions.lastIndex
@@ -59,8 +60,9 @@ val autoLockHomeScreenPatch = bytecodePatch(
             """
                 const v0, $timeout
                 const/4 v1, ${if (screenOff) 1 else 0}
-                invoke-static {p0, v0, v1}, Lapp/mrcool/extension/smartlauncher/HomeScreenAutoLock;->install(Landroid/content/Context;IZ)V
+                invoke-static {p0, v0, v1}, $AUTO_LOCK_EXTENSION->install(Landroid/content/Context;IZ)V
             """.trimIndent()
         )
+        addAutoLockSettingsRow()
     }
 }
