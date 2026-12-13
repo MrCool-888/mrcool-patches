@@ -1,3 +1,10 @@
+## [1.8.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.7.0...v1.8.0-dev.1) (2026-12-13)
+
+### ✨ New Features
+
+* **Smart Launcher:** port experimental UI patches to build 031 ([4b65347](https://github.com/MrCool-888/mrcool-patches/commit/4b653472dd3225c6149136a8394e9f62c393930c))
+* **Smart Launcher:** publish Enable Pro for build 031 ([6a0c347](https://github.com/MrCool-888/mrcool-patches/commit/6a0c347ae33c7b08bb17c8bd25d4501949e500fa))
+
 ## [1.7.0](https://github.com/MrCool-888/mrcool-patches/compare/v1.6.1...v1.7.0) (2026-12-11)
 
 ### ✨ New Features
