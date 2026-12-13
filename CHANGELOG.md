@@ -1,3 +1,9 @@
+## [1.8.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.1...v1.8.0-dev.2) (2026-12-13)
+
+### ✨ New Features
+
+* **Smart Launcher:** suggest build 031 and bypass its signature check ([b950093](https://github.com/MrCool-888/mrcool-patches/commit/b9500934f907026fd4f3fca6be5cb387726898d5))
+
 ## [1.8.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.7.0...v1.8.0-dev.1) (2026-12-13)
 
 ### ✨ New Features

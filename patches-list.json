@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.8.0-dev.1",
+  "version": "1.8.0-dev.2",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
@@ -71,9 +71,9 @@
                 "X86_64": 660310,
                 "X86": 660310
               },
-              "isExperimental": true,
+              "isExperimental": false,
               "minSdk": null,
-              "description": "Bytecode-verified. Launch requires a signing certificate accepted by Smart Launcher."
+              "description": "Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses."
             }
           ]
         }
@@ -159,7 +159,7 @@
     {
       "name": "Enable Pro (build 031)",
       "description": "Enables app features locked behind the subscription paywall.",
-      "default": false,
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -179,9 +179,9 @@
                 "X86_64": 660310,
                 "X86": 660310
               },
-              "isExperimental": true,
+              "isExperimental": false,
               "minSdk": null,
-              "description": "Bytecode-verified. Launch requires a signing certificate accepted by Smart Launcher."
+              "description": "Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses."
             }
           ]
         }
@@ -218,7 +218,7 @@
     {
       "name": "Fix Galaxy Buds3 Pro widget (build 031)",
       "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size.",
-      "default": false,
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -238,9 +238,9 @@
                 "X86_64": 660310,
                 "X86": 660310
               },
-              "isExperimental": true,
+              "isExperimental": false,
               "minSdk": null,
-              "description": "Bytecode-verified. Launch requires a signing certificate accepted by Smart Launcher."
+              "description": "Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses."
             }
           ]
         }
@@ -337,7 +337,7 @@
     {
       "name": "True app hiding (build 031)",
       "description": "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps.",
-      "default": false,
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -357,9 +357,9 @@
                 "X86_64": 660310,
                 "X86": 660310
               },
-              "isExperimental": true,
+              "isExperimental": false,
               "minSdk": null,
-              "description": "Bytecode-verified. Launch requires a signing certificate accepted by Smart Launcher."
+              "description": "Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses."
             }
           ]
         }
