@@ -103,11 +103,13 @@ toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes 
 
 ### Smart Launcher build 031
 
-The experimental build 031 variants of **Auto-lock home screen editing**, **Enable Pro**,
-**Fix Galaxy Buds3 Pro widget**, and **True app hiding** target the universal 6.6 build 031 APK
-(version code 660310). Morphe Desktop verified that all four apply. On the Android 15 emulator, build 031 exited at startup after local
-re-signing even before patching. Runtime testing requires a signing certificate the launcher accepts.
-The optional SDK linkage check reports the same four jsoup references on both APKs.
+Build 031 (universal APK, version code 660310) is the suggested version. Its variants of
+**Auto-lock home screen editing**, **Enable Pro**, **Fix Galaxy Buds3 Pro widget**, and
+**True app hiding** apply with Morphe's strict validation and include the shared signature-check
+bypass, so a re-signed patched build starts. First launch was verified on an Android 15 emulator
+with a patched, re-signed APK. Build 030 stays supported for existing installations. A patched
+build installs over a stock copy only after uninstalling it, or when signed with the certificate
+that copy already uses.
 
 ### Icon Pack Studio
 
