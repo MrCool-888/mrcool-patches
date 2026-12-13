@@ -3,13 +3,11 @@ package app.mrcool.patches.smartlauncher.autolock
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.intOption
-import app.mrcool.patches.smartlauncher.shared.signature.disableSignatureCheckPatch
-import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
-import app.mrcool.patches.smartlauncher.smartLauncher
+import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
 import com.android.tools.smali.dexlib2.Opcode
 
 internal const val AUTO_LOCK_EXTENSION = "Lapp/mrcool/extension/smartlauncher/HomeScreenAutoLock;"
@@ -22,14 +20,15 @@ private object LauncherApplicationCreateFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val autoLockHomeScreenPatch = bytecodePatch(
+val autoLockHomeScreen031Patch = autoLockHomeScreenPatch(build031 = true)
+
+internal fun autoLockHomeScreenPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
     name = "Auto-lock home screen editing",
     description = "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
-    default = false
+    build031 = build031,
+    default = false,
+    extraDependencies = dependencies
 ) {
-    compatibleWith(smartLauncher)
-    dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch)
-
     val timeoutMinutes by intOption(
         key = "timeoutMinutes",
         default = 15,
@@ -63,6 +62,6 @@ val autoLockHomeScreenPatch = bytecodePatch(
                 invoke-static {p0, v0, v1}, $AUTO_LOCK_EXTENSION->install(Landroid/content/Context;IZ)V
             """.trimIndent()
         )
-        addAutoLockSettingsRow()
+        addAutoLockSettingsRow(build031)
     }
 }

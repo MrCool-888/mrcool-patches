@@ -3,12 +3,10 @@ package app.mrcool.patches.smartlauncher.apphiding
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.mrcool.patches.smartlauncher.shared.signature.disableSignatureCheckPatch
-import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
-import app.mrcool.patches.smartlauncher.smartLauncher
+import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -19,16 +17,22 @@ private const val EXTENSION = "Lapp/mrcool/extension/smartlauncher/HiddenApps;"
 private const val DRAWER_PANEL = "Lginlemon/flower/panels/drawer/DrawerPanel;"
 
 @Suppress("unused")
-val hideHiddenAppsPatch = bytecodePatch(
+val hideHiddenApps031Patch = hideHiddenAppsPatch(build031 = true)
+
+internal fun hideHiddenAppsPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
     name = "True app hiding",
-    description = "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps."
+    description = "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps.",
+    build031 = build031,
+    extraDependencies = dependencies
 ) {
-    compatibleWith(smartLauncher)
-    dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch)
+    val getApp = if (build031) "Luv9;->G()Lginlemon/flower/App;" else "Lqz1;->y()Lginlemon/flower/App;"
+    val sectionItems = if (build031) "Le29;->a:Ljava/util/List;" else "Lru8;->a:Ljava/util/List;"
+    val filterSection = if (build031) "filterSection031" else "filterSection"
+    val attachTitle = if (build031) "attachTitle031" else "attachTitle"
 
     execute {
         // The three-dot button normally opens the native quick settings sheet.
-        AppPageQuickSettingsFingerprint.apply {
+        AppPageQuickSettingsFingerprint(build031).apply {
             val actionIndex = method.instructions.indexOfFirst {
                 ((it as? ReferenceInstruction)?.reference as? StringReference)?.string ==
                     "ginlemon.flower.action_show_hidden_apps"
@@ -44,7 +48,7 @@ val hideHiddenAppsPatch = bytecodePatch(
             method.addInstructionsWithLabels(
                 addIndex,
                 """
-                    invoke-static {}, Lqz1;->y()Lginlemon/flower/App;
+                    invoke-static {}, $getApp
                     move-result-object v$scratch
                     invoke-static {v$scratch}, $EXTENSION->isEnabled(Landroid/content/Context;)Z
                     move-result v$scratch
@@ -55,20 +59,24 @@ val hideHiddenAppsPatch = bytecodePatch(
         }
 
         // Compose caches the stock menu models in a StateFlow. Filter each rendered section.
-        for ((fingerprint, contextRegister) in listOf(ComposePopupFingerprint to 14, ComposeMenuSectionFingerprint to 3)) {
+        val composeMenus = listOf(
+            ComposePopupFingerprint(build031) to 14,
+            ComposeMenuSectionFingerprint(build031) to 3
+        )
+        for ((fingerprint, contextRegister) in composeMenus) {
             fingerprint.apply {
                 val sectionIndex = method.instructions.indexOfFirst {
                     it.opcode == Opcode.IGET_OBJECT &&
-                        (it as ReferenceInstruction).reference.toString() == "Lru8;->a:Ljava/util/List;"
+                        (it as ReferenceInstruction).reference.toString() == sectionItems
                 }
                 if (sectionIndex < 0) throw PatchException("Compose menu section not found")
                 val listRegister = (method.instructions[sectionIndex] as TwoRegisterInstruction).registerA
                 method.addInstructions(
                     sectionIndex + 1,
                     """
-                        invoke-static {}, Lqz1;->y()Lginlemon/flower/App;
+                        invoke-static {}, $getApp
                         move-result-object v$contextRegister
-                        invoke-static {v$contextRegister, v$listRegister}, $EXTENSION->filterSection(Landroid/content/Context;Ljava/util/List;)Ljava/util/List;
+                        invoke-static {v$contextRegister, v$listRegister}, $EXTENSION->$filterSection(Landroid/content/Context;Ljava/util/List;)Ljava/util/List;
                         move-result-object v$listRegister
                     """.trimIndent()
                 )
@@ -88,7 +96,7 @@ val hideHiddenAppsPatch = bytecodePatch(
             if (addDrawerIndex < 0) throw PatchException("Drawer view not found")
             method.addInstructions(
                 addDrawerIndex + 1,
-                "invoke-static {p0}, $EXTENSION->attachTitle(Landroid/view/View;)V"
+                "invoke-static {p0}, $EXTENSION->$attachTitle(Landroid/view/View;)V"
             )
         }
 

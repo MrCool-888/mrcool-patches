@@ -3,27 +3,26 @@ package app.mrcool.patches.smartlauncher.widgets
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction3rc
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
-import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
-import app.mrcool.patches.smartlauncher.shared.signature.disableSignatureCheckPatch
-import app.mrcool.patches.smartlauncher.smartLauncher
 
 @Suppress("unused")
-val fixBudsWidgetPatch = bytecodePatch(
-    name = "Fix Galaxy Buds3 Pro widget",
-    description = "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size."
-) {
-    compatibleWith(smartLauncher)
-    dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch)
+val fixBudsWidget031Patch = fixBudsWidgetPatch(build031 = true)
 
+internal fun fixBudsWidgetPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
+    name = "Fix Galaxy Buds3 Pro widget",
+    description = "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size.",
+    build031 = build031,
+    extraDependencies = dependencies
+) {
     execute {
-        listOf(WidgetConfigurationFingerprint, WidgetReconfigurationFingerprint).forEach { fingerprint ->
+        listOf(WidgetConfigurationFingerprint, WidgetReconfigurationFingerprint(build031)).forEach { fingerprint ->
             val match = fingerprint.instructionMatches.single()
             val instruction = match.getInstruction<Instruction3rc>()
             if (instruction.registerCount != 6) {
@@ -41,7 +40,7 @@ val fixBudsWidgetPatch = bytecodePatch(
         }
 
         val sizing = "Lapp/mrcool/extension/smartlauncher/WidgetSizing;"
-        WidgetSizeUpdateFingerprint.apply {
+        WidgetSizeUpdateFingerprint(build031).apply {
             val match = instructionMatches.single()
             val call = match.getInstruction<Instruction35c>()
             val scratch = method.instructions[match.index + 2]
@@ -64,7 +63,7 @@ val fixBudsWidgetPatch = bytecodePatch(
             )
         }
 
-        WidgetSizeInvalidationFingerprint.apply {
+        WidgetSizeInvalidationFingerprint(build031).apply {
             val match = instructionMatches.single()
             val call = match.getInstruction<Instruction35c>()
             if (call.registerCount != 3) {

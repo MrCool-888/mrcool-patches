@@ -20,23 +20,66 @@ private const val SETTINGS_ACTION = "Lapp/mrcool/extension/smartlauncher/HomeScr
 private const val LIST = "Ljava/util/List;"
 private const val OBJECT = "Ljava/lang/Object;"
 
-private object HomeScreenSettingsFingerprint : Fingerprint(
-    definingClass = "Lgl9;",
+private class HomeScreenSettingsFingerprint(settingsClass: String) : Fingerprint(
+    definingClass = settingsClass,
     name = "invoke",
     parameters = emptyList(),
     returnType = OBJECT,
     strings = listOf("advanced1")
 )
 
-internal fun BytecodePatchContext.addAutoLockSettingsRow() {
-    HomeScreenSettingsFingerprint.apply {
+private data class SettingsSymbols(
+    val provider: String,
+    val listFactory: String,
+    val row: String,
+    val contentLambda: String,
+    val rowFunction: String,
+    val clickFunction: String,
+    val composer: String,
+    val contextLocal: String,
+    val rowRenderer: String,
+    val lockIcon: String,
+    val unit: String
+)
+
+private val settings030 = SettingsSymbols(
+    provider = "Lgl9;",
+    listFactory = "Lmh0;->f0([Ljava/lang/Object;)Ljava/util/List;",
+    row = "Lo22;",
+    contentLambda = "Lt22;",
+    rowFunction = "Lav4;",
+    clickFunction = "Liu4;",
+    composer = "La62;",
+    contextLocal = "Lwv;->b:Lk1b;",
+    rowRenderer = "Lww0;->p(Lac7;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lpw1;ZZLiu4;La62;II)V",
+    lockIcon = "0x7f080255",
+    unit = "Lfvb;"
+)
+
+private val settings031 = SettingsSymbols(
+    provider = "Lkpa;",
+    listFactory = "Lgi0;->J0([Ljava/lang/Object;)Ljava/util/List;",
+    row = "Lj52;",
+    contentLambda = "Ln52;",
+    rowFunction = "Lz05;",
+    clickFunction = "Lh05;",
+    composer = "Lv82;",
+    contextLocal = "Lnw;->b:Lfcb;",
+    rowRenderer = "Lwi1;->b(Lbj7;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ldx1;ZZLh05;Lv82;II)V",
+    lockIcon = "0x7f080257",
+    unit = "Ld7c;"
+)
+
+internal fun BytecodePatchContext.addAutoLockSettingsRow(build031: Boolean) {
+    val symbols = if (build031) settings031 else settings030
+    HomeScreenSettingsFingerprint(symbols.provider).apply {
         val advancedIndex = stringMatches.single().index
         val instructions = method.instructions
         val returnIndex = (advancedIndex + 1..instructions.lastIndex).firstOrNull {
             instructions[it].opcode == Opcode.RETURN_OBJECT
         } ?: throw PatchException("Home screen settings list not found")
         val listFactory = instructions.getOrNull(returnIndex - 2) as? ReferenceInstruction
-        if (listFactory?.reference.toString() != "Lmh0;->f0([Ljava/lang/Object;)Ljava/util/List;" ||
+        if (listFactory?.reference.toString() != symbols.listFactory ||
             instructions[returnIndex - 1].opcode != Opcode.MOVE_RESULT_OBJECT
         ) {
             throw PatchException("Unexpected Home screen settings list")
@@ -51,19 +94,19 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
         )
     }
 
-    // o22 lets a custom item use the launcher's own settings row composable.
+    // Wrap the custom row in the launcher's own settings model and Compose lambda.
     mutableClassDefBy(AUTO_LOCK_EXTENSION).addBridge(
         "addSettingsRow", listOf(LIST), LIST, 5,
         """
             new-instance v0, $SETTINGS_ROW
             invoke-direct {v0}, $SETTINGS_ROW-><init>()V
-            new-instance v1, Lt22;
+            new-instance v1, ${symbols.contentLambda}
             const/4 v2, 0x0
             const v3, 0x7023d108
-            invoke-direct {v1, v0, v2, v3}, Lt22;-><init>(Ljava/lang/Object;ZI)V
-            new-instance v0, Lo22;
+            invoke-direct {v1, v0, v2, v3}, ${symbols.contentLambda}-><init>(Ljava/lang/Object;ZI)V
+            new-instance v0, ${symbols.row}
             const-string v2, "mrcool_auto_lock"
-            invoke-direct {v0, v2, v1}, Lo22;-><init>(Ljava/lang/String;Lt22;)V
+            invoke-direct {v0, v2, v1}, ${symbols.row}-><init>(Ljava/lang/String;${symbols.contentLambda})V
             invoke-static {p0, v0}, $AUTO_LOCK_EXTENSION->insertSettingsRow($LIST$OBJECT)$LIST
             move-result-object v0
             return-object v0
@@ -71,14 +114,14 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
     )
 
     val row = mutableClassDefBy(SETTINGS_ROW)
-    row.interfaces.add("Lav4;")
+    row.interfaces.add(symbols.rowFunction)
     row.addBridge(
         "invoke", listOf(OBJECT, OBJECT, OBJECT), OBJECT, 15,
         """
             move-object v8, p2
-            check-cast v8, La62;
-            sget-object v0, Lwv;->b:Lk1b;
-            invoke-virtual {v8, v0}, La62;->j(Landroidx/compose/runtime/f;)Ljava/lang/Object;
+            check-cast v8, ${symbols.composer}
+            sget-object v0, ${symbols.contextLocal}
+            invoke-virtual {v8, v0}, ${symbols.composer}->j(Landroidx/compose/runtime/f;)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, Landroid/content/Context;
             new-instance v7, $SETTINGS_ACTION
@@ -87,7 +130,7 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
             const/4 v0, 0x0
             const-string v1, "Auto-lock home screen editing"
             const/4 v2, 0x0
-            const v3, 0x7f080255
+            const v3, ${symbols.lockIcon}
             invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
             move-result-object v3
             const/4 v4, 0x0
@@ -95,19 +138,19 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
             const/4 v6, 0x1
             const/16 v9, 0x0
             const/16 v10, 0x11
-            invoke-static/range {v0 .. v10}, Lww0;->p(Lac7;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lpw1;ZZLiu4;La62;II)V
-            sget-object v0, Lfvb;->a:Lfvb;
+            invoke-static/range {v0 .. v10}, ${symbols.rowRenderer}
+            sget-object v0, ${symbols.unit}->a:${symbols.unit}
             return-object v0
         """.trimIndent()
     )
 
     val action = mutableClassDefBy(SETTINGS_ACTION)
-    action.interfaces.add("Liu4;")
+    action.interfaces.add(symbols.clickFunction)
     action.addBridge(
         "invoke", emptyList(), OBJECT, 2,
         """
             invoke-virtual {p0}, $SETTINGS_ACTION->open()V
-            sget-object v0, Lfvb;->a:Lfvb;
+            sget-object v0, ${symbols.unit}->a:${symbols.unit}
             return-object v0
         """.trimIndent()
     )

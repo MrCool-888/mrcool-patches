@@ -97,6 +97,14 @@ Editing re-locks 15 minutes after you manually unlock it or when the screen turn
 Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
 toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
 
+### Smart Launcher build 031
+
+The experimental build 031 variants of **Auto-lock home screen editing**, **Fix Galaxy Buds3 Pro widget**,
+and **True app hiding** target the universal 6.6 build 031 APK (version code 660310). Morphe Desktop
+verified that all three apply. On the Android 15 emulator, build 031 exited at startup after local
+re-signing even before patching. Runtime testing requires a signing certificate the launcher accepts.
+The optional SDK linkage check reports the same four jsoup references on both APKs.
+
 ### Icon Pack Studio
 
 Use the universal **2.5 build 007 Unrestricted** APK (version code 250070). Select **Unlock Pro**
