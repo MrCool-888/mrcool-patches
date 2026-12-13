@@ -1,22 +1,12 @@
-/**
- * Copyright 2026 Hoo-dles
- * https://github.com/hoo-dles/morphe-patches
- */
-
 package app.mrcool.patches.smartlauncher.pro
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.Patch
 import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
 
 @Suppress("unused")
-val enablePro031Patch = enableProPatch(build031 = true)
-
-internal fun enableProPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
+val enableProPatch = smartLauncherUiPatch(
     name = "Enable Pro",
-    description = "Enables app features locked behind the subscription paywall.",
-    build031 = build031,
-    extraDependencies = dependencies
+    description = "Enables app features locked behind the subscription paywall."
 ) {
     execute {
         // Play Billing has no purchases for a sideloaded app, so every stored

@@ -3,7 +3,6 @@ package app.mrcool.patches.smartlauncher.apphiding
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
@@ -17,22 +16,18 @@ private const val EXTENSION = "Lapp/mrcool/extension/smartlauncher/HiddenApps;"
 private const val DRAWER_PANEL = "Lginlemon/flower/panels/drawer/DrawerPanel;"
 
 @Suppress("unused")
-val hideHiddenApps031Patch = hideHiddenAppsPatch(build031 = true)
-
-internal fun hideHiddenAppsPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
+val hideHiddenAppsPatch = smartLauncherUiPatch(
     name = "True app hiding",
     description = "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps.",
-    build031 = build031,
-    extraDependencies = dependencies
 ) {
-    val getApp = if (build031) "Luv9;->G()Lginlemon/flower/App;" else "Lqz1;->y()Lginlemon/flower/App;"
-    val sectionItems = if (build031) "Le29;->a:Ljava/util/List;" else "Lru8;->a:Ljava/util/List;"
-    val filterSection = if (build031) "filterSection031" else "filterSection"
-    val attachTitle = if (build031) "attachTitle031" else "attachTitle"
+    val getApp = "Luv9;->G()Lginlemon/flower/App;"
+    val sectionItems = "Le29;->a:Ljava/util/List;"
+    val filterSection = "filterSection031"
+    val attachTitle = "attachTitle031"
 
     execute {
         // The three-dot button normally opens the native quick settings sheet.
-        AppPageQuickSettingsFingerprint(build031).apply {
+        AppPageQuickSettingsFingerprint.apply {
             val actionIndex = method.instructions.indexOfFirst {
                 ((it as? ReferenceInstruction)?.reference as? StringReference)?.string ==
                     "ginlemon.flower.action_show_hidden_apps"
@@ -60,8 +55,8 @@ internal fun hideHiddenAppsPatch(build031: Boolean, vararg dependencies: Patch<*
 
         // Compose caches the stock menu models in a StateFlow. Filter each rendered section.
         val composeMenus = listOf(
-            ComposePopupFingerprint(build031) to 14,
-            ComposeMenuSectionFingerprint(build031) to 3
+            ComposePopupFingerprint to 14,
+            ComposeMenuSectionFingerprint to 3
         )
         for ((fingerprint, contextRegister) in composeMenus) {
             fingerprint.apply {

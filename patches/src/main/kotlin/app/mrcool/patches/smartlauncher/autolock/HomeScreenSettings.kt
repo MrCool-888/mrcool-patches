@@ -42,21 +42,7 @@ private data class SettingsSymbols(
     val unit: String
 )
 
-private val settings030 = SettingsSymbols(
-    provider = "Lgl9;",
-    listFactory = "Lmh0;->f0([Ljava/lang/Object;)Ljava/util/List;",
-    row = "Lo22;",
-    contentLambda = "Lt22;",
-    rowFunction = "Lav4;",
-    clickFunction = "Liu4;",
-    composer = "La62;",
-    contextLocal = "Lwv;->b:Lk1b;",
-    rowRenderer = "Lww0;->p(Lac7;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lpw1;ZZLiu4;La62;II)V",
-    lockIcon = "0x7f080255",
-    unit = "Lfvb;"
-)
-
-private val settings031 = SettingsSymbols(
+private val settings = SettingsSymbols(
     provider = "Lkpa;",
     listFactory = "Lgi0;->J0([Ljava/lang/Object;)Ljava/util/List;",
     row = "Lj52;",
@@ -70,8 +56,8 @@ private val settings031 = SettingsSymbols(
     unit = "Ld7c;"
 )
 
-internal fun BytecodePatchContext.addAutoLockSettingsRow(build031: Boolean) {
-    val symbols = if (build031) settings031 else settings030
+internal fun BytecodePatchContext.addAutoLockSettingsRow() {
+    val symbols = settings
     HomeScreenSettingsFingerprint(symbols.provider).apply {
         val advancedIndex = stringMatches.single().index
         val instructions = method.instructions

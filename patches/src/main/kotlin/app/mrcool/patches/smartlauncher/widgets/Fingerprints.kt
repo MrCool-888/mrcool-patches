@@ -18,11 +18,11 @@ internal object WidgetConfigurationFingerprint : Fingerprint(
     )
 )
 
-internal class WidgetReconfigurationFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "Ly0d;" else null,
-    name = if (build031) "a" else "invoke",
-    parameters = if (build031) listOf("La1d;", "Lg0d;") else emptyList(),
-    returnType = if (build031) "V" else "Ljava/lang/Object;",
+internal object WidgetReconfigurationFingerprint : Fingerprint(
+    definingClass = "Ly0d;",
+    name = "a",
+    parameters = listOf("La1d;", "Lg0d;"),
+    returnType = "V",
     filters = listOf(
         methodCall(
             definingClass = "Landroid/appwidget/AppWidgetHost;",
@@ -32,10 +32,10 @@ internal class WidgetReconfigurationFingerprint(build031: Boolean) : Fingerprint
     )
 )
 
-internal class WidgetSizeUpdateFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "Ll2d;" else "Lupc;",
+internal object WidgetSizeUpdateFingerprint : Fingerprint(
+    definingClass = "Ll2d;",
     name = "e",
-    parameters = listOf("Landroid/content/Context;", "I", if (build031) "Lf85;" else "Lg15;", "F", "F", "Z"),
+    parameters = listOf("Landroid/content/Context;", "I", "Lf85;", "F", "F", "Z"),
     returnType = "V",
     strings = listOf("Cannot update widget size"),
     filters = listOf(
@@ -47,8 +47,8 @@ internal class WidgetSizeUpdateFingerprint(build031: Boolean) : Fingerprint(
     )
 )
 
-internal class WidgetSizeInvalidationFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "Lbsb;" else "Ld8c;",
+internal object WidgetSizeInvalidationFingerprint : Fingerprint(
+    definingClass = "Lbsb;",
     name = "invokeSuspend",
     parameters = listOf("Ljava/lang/Object;"),
     returnType = "Ljava/lang/Object;",

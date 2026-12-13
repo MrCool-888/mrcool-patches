@@ -2,27 +2,23 @@ package app.mrcool.patches.smartlauncher.apphiding
 
 import app.morphe.patcher.Fingerprint
 
-internal class AppPageQuickSettingsFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "Lx19;" else "Lku8;",
+internal object AppPageQuickSettingsFingerprint : Fingerprint(
+    definingClass = "Lx19;",
     name = "d",
     parameters = listOf("I", "Z"),
     returnType = "Ljava/util/LinkedList;"
 )
 
-internal class ComposePopupFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "Lpmd;" else "Lww0;",
-    name = if (build031) "j" else "o",
-    parameters = if (build031) {
-        listOf("Lw19;", "Lw45;", "Lmc7;", "Ljava/lang/String;", "Lsc7;", "J", "Lm;", "Lv82;", "I")
-    } else {
-        listOf("Lju8;", "Lny4;", "Lc67;", "Ljava/lang/String;", "Li67;", "J", "Ll;", "La62;", "I")
-    },
+internal object ComposePopupFingerprint : Fingerprint(
+    definingClass = "Lpmd;",
+    name = "j",
+    parameters = listOf("Lw19;", "Lw45;", "Lmc7;", "Ljava/lang/String;", "Lsc7;", "J", "Lm;", "Lv82;", "I"),
     returnType = "V"
 )
 
-internal class ComposeMenuSectionFingerprint(build031: Boolean) : Fingerprint(
-    definingClass = if (build031) "La6;" else "Lw5;",
-    name = if (build031) "t" else "s",
+internal object ComposeMenuSectionFingerprint : Fingerprint(
+    definingClass = "La6;",
+    name = "t",
     parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
     returnType = "Ljava/lang/Object;"
 )

@@ -11,12 +11,6 @@ import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
 internal val smartLauncher = Compatibility(
     name = "Smart Launcher",
     packageName = "ginlemon.flowerfree",
-    targets = listOf(AppTarget("6.6 build 030"))
-)
-
-private val smartLauncher031 = Compatibility(
-    name = "Smart Launcher",
-    packageName = "ginlemon.flowerfree",
     targets = listOf(
         AppTarget(
             "6.6 build 031",
@@ -29,16 +23,15 @@ private val smartLauncher031 = Compatibility(
 internal fun smartLauncherUiPatch(
     name: String,
     description: String,
-    build031: Boolean,
     default: Boolean = true,
     vararg extraDependencies: Patch<*>,
     block: BytecodePatchBuilder.() -> Unit
 ) = bytecodePatch(
-    name = if (build031) "$name (build 031)" else name,
+    name = name,
     description = description,
     default = default
 ) {
-    compatibleWith(if (build031) smartLauncher031 else smartLauncher)
+    compatibleWith(smartLauncher)
     dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch, *extraDependencies)
     block()
 }

@@ -3,7 +3,6 @@ package app.mrcool.patches.smartlauncher.autolock
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
@@ -20,14 +19,10 @@ private object LauncherApplicationCreateFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val autoLockHomeScreen031Patch = autoLockHomeScreenPatch(build031 = true)
-
-internal fun autoLockHomeScreenPatch(build031: Boolean, vararg dependencies: Patch<*>) = smartLauncherUiPatch(
+val autoLockHomeScreenPatch = smartLauncherUiPatch(
     name = "Auto-lock home screen editing",
     description = "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
-    build031 = build031,
-    default = false,
-    extraDependencies = dependencies
+    default = false
 ) {
     val timeoutMinutes by intOption(
         key = "timeoutMinutes",
@@ -62,6 +57,6 @@ internal fun autoLockHomeScreenPatch(build031: Boolean, vararg dependencies: Pat
                 invoke-static {p0, v0, v1}, $AUTO_LOCK_EXTENSION->install(Landroid/content/Context;IZ)V
             """.trimIndent()
         )
-        addAutoLockSettingsRow(build031)
+        addAutoLockSettingsRow()
     }
 }
