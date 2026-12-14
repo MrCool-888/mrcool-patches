@@ -1,3 +1,9 @@
+## [1.8.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.3...v1.8.0-dev.4) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Smart Launcher:** stop home screen settings crash from hidden-apps register clobber ([70a5125](https://github.com/MrCool-888/mrcool-patches/commit/70a5125db954a20633e654320e38349d499142cf))
+
 ## [1.8.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-14)
 
 ### ✨ New Features
