@@ -11,7 +11,7 @@ Get the Morphe patch bundle from the [latest stable release](https://github.com/
 Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe Manager, then select the patches you want for your app.
 
 <!-- PATCHES_START -->
-> **[v1.8.0](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.8.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;10 patches total
+> **[v1.9.0-dev.1](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.9.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;11 patches total
 <details open>
 <summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
@@ -34,7 +34,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 </details>
 
 <details open>
-<summary>📦 OpenBubbles&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>📦 OpenBubbles&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
 
 **Package name:** `com.openbubbles.messaging`
@@ -47,6 +47,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Classic reply menu](#classic-reply-menu) | Adds inline replies and a separate swipe direction switch in OpenBubbles Settings → Morphe patches. |  |
+| [Export chat](#export-chat) | Saves a chat’s messages and available photos and videos as a ZIP from its conversation settings. |  |
 | [Ready for messages notification control](#ready-for-messages-notification-control) | Adds a setting to hide or show the background connection notification independently of the Wear bridge. |  |
 | [Retry iMessage send timeouts](#retry-imessage-send-timeouts) | Automatically resends a timed-out iMessage as a new message once and replaces the failed bubble. Adds a switch in OpenBubbles Settings → Morphe patches. |  |
 | [Wear companion bridge](#wear-companion-bridge) | Embeds the Wear companion in OpenBubbles and adds a background notification control. |  |
