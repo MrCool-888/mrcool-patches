@@ -1,3 +1,9 @@
+## [1.8.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.4...v1.8.0-dev.5) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Smart Launcher:** make Buds widget patch tolerate re-patching a patched APK ([618a451](https://github.com/MrCool-888/mrcool-patches/commit/618a4511a3e16396324d6496a415d3edfb07e2fc))
+
 ## [1.8.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.3...v1.8.0-dev.4) (2026-12-14)
 
 ### 🐛 Bug Fixes
