@@ -1,55 +1,9 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.8.0-dev.2",
+  "version": "1.8.0-dev.3",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
-      "description": "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "ginlemon.flowerfree",
-          "name": "Smart Launcher",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "6.6 build 030",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "timeoutMinutes",
-          "title": "Re-lock after (minutes)",
-          "description": "Initial time after editing is unlocked. Set to 0 to turn off the timer. You can change this in Smart Launcher settings.",
-          "required": false,
-          "type": "kotlin.Int",
-          "default": 15,
-          "values": null
-        },
-        {
-          "key": "lockOnScreenOff",
-          "title": "Re-lock when the screen turns off",
-          "description": "Initial screen-off setting. You can change this in Smart Launcher settings.",
-          "required": false,
-          "type": "kotlin.Boolean",
-          "default": true,
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Auto-lock home screen editing (build 031)",
       "description": "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
       "default": false,
       "category": null,
@@ -145,33 +99,6 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.6 build 030",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Enable Pro (build 031)",
-      "description": "Enables app features locked behind the subscription paywall.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "ginlemon.flowerfree",
-          "name": "Smart Launcher",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
               "version": "6.6 build 031",
               "versionCodes": {
                 "ARM64_V8A": 660310,
@@ -190,33 +117,6 @@
     },
     {
       "name": "Fix Galaxy Buds3 Pro widget",
-      "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "ginlemon.flowerfree",
-          "name": "Smart Launcher",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "6.6 build 030",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Fix Galaxy Buds3 Pro widget (build 031)",
       "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size.",
       "default": true,
       "category": null,
@@ -309,33 +209,6 @@
     },
     {
       "name": "True app hiding",
-      "description": "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "ginlemon.flowerfree",
-          "name": "Smart Launcher",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "6.6 build 030",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "True app hiding (build 031)",
       "description": "Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps.",
       "default": true,
       "category": null,

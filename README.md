@@ -11,28 +11,25 @@ Get the Morphe patch bundle from the [latest stable release](https://github.com/
 Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe Manager, then select the patches you want for your app.
 
 <!-- PATCHES_START -->
-> **[v1.8.0-dev.2](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.8.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
+> **[v1.8.0-dev.3](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.8.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;10 patches total
 <details open>
-<summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
+<summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
 
 **Package name:** `ginlemon.flowerfree`
 
 **🎯 Supported versions:**
 
-| 6.6 build 030 |
+| 6.6 build 031 |
 | :---: |
+| Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses. |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Auto-lock home screen editing](#auto-lock-home-screen-editing) | Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen. | • Re-lock after (minutes)<br>• Re-lock when the screen turns off |
-| [Auto-lock home screen editing (build 031)](#auto-lock-home-screen-editing-build-031) | Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen. | • Re-lock after (minutes)<br>• Re-lock when the screen turns off |
 | [Enable Pro](#enable-pro) | Enables app features locked behind the subscription paywall. |  |
-| [Enable Pro (build 031)](#enable-pro-build-031) | Enables app features locked behind the subscription paywall. |  |
 | [Fix Galaxy Buds3 Pro widget](#fix-galaxy-buds3-pro-widget) | Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size. |  |
-| [Fix Galaxy Buds3 Pro widget (build 031)](#fix-galaxy-buds3-pro-widget-build-031) | Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size. |  |
 | [True app hiding](#true-app-hiding) | Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps. |  |
-| [True app hiding (build 031)](#true-app-hiding-build-031) | Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps. |  |
 
 </details>
 

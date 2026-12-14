@@ -1,3 +1,9 @@
+## [1.8.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-14)
+
+### ✨ New Features
+
+* **Smart Launcher:** support build 031 only ([e9ea87d](https://github.com/MrCool-888/mrcool-patches/commit/e9ea87dde56ed09a9b7bbb643014f0193f1fd3b3))
+
 ## [1.8.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0-dev.1...v1.8.0-dev.2) (2026-12-13)
 
 ### ✨ New Features
