@@ -5,20 +5,16 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import com.android.tools.smali.dexlib2.AccessFlags
+import app.mrcool.patches.smartlauncher.shared.addBridge
+import app.mrcool.patches.smartlauncher.shared.references
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val SETTINGS_ROW = "Lapp/mrcool/extension/smartlauncher/HomeScreenAutoLock\$SettingsRow;"
 private const val SETTINGS_ACTION = "Lapp/mrcool/extension/smartlauncher/HomeScreenAutoLock\$SettingsAction;"
 private const val LIST = "Ljava/util/List;"
 private const val OBJECT = "Ljava/lang/Object;"
+private const val ADD_SETTINGS_ROW = "$AUTO_LOCK_EXTENSION->addSettingsRow($LIST)$LIST"
 
 private class HomeScreenSettingsFingerprint(settingsClass: String) : Fingerprint(
     definingClass = settingsClass,
@@ -64,17 +60,19 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
         val returnIndex = (advancedIndex + 1..instructions.lastIndex).firstOrNull {
             instructions[it].opcode == Opcode.RETURN_OBJECT
         } ?: throw PatchException("Home screen settings list not found")
-        val listFactory = instructions.getOrNull(returnIndex - 2) as? ReferenceInstruction
-        if (listFactory?.reference.toString() != symbols.listFactory ||
-            instructions[returnIndex - 1].opcode != Opcode.MOVE_RESULT_OBJECT
-        ) {
+        val listCall = instructions.getOrNull(returnIndex - 2)
+        if (instructions[returnIndex - 1].opcode != Opcode.MOVE_RESULT_OBJECT) {
+            throw PatchException("Unexpected Home screen settings list")
+        }
+        if (listCall?.references(ADD_SETTINGS_ROW) == true) return
+        if (listCall?.references(symbols.listFactory) != true) {
             throw PatchException("Unexpected Home screen settings list")
         }
         val listRegister = (instructions[returnIndex] as OneRegisterInstruction).registerA
         method.addInstructions(
             returnIndex,
             """
-                invoke-static/range {v$listRegister .. v$listRegister}, $AUTO_LOCK_EXTENSION->addSettingsRow($LIST)$LIST
+                invoke-static/range {v$listRegister .. v$listRegister}, $ADD_SETTINGS_ROW
                 move-result-object v$listRegister
             """.trimIndent()
         )
@@ -140,22 +138,4 @@ internal fun BytecodePatchContext.addAutoLockSettingsRow() {
             return-object v0
         """.trimIndent()
     )
-}
-
-private fun MutableClass.addBridge(
-    name: String,
-    parameters: List<String>,
-    returnType: String,
-    registers: Int,
-    instructions: String,
-    isStatic: Boolean = false,
-) {
-    val flags = AccessFlags.PUBLIC.value or if (isStatic) AccessFlags.STATIC.value else 0
-    val bridge = MutableMethod(ImmutableMethod(
-        type, name, parameters.map { ImmutableMethodParameter(it, emptySet(), null) }, returnType,
-        flags, emptySet(), emptySet(),
-        ImmutableMethodImplementation(registers, emptyList(), emptyList(), emptyList()),
-    ))
-    bridge.addInstructions(0, instructions)
-    methods.add(bridge)
 }
