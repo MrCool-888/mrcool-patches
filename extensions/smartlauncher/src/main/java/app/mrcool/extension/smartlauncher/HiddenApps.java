@@ -64,8 +64,19 @@ public final class HiddenApps {
         return filterSection(context, items, HIDDEN_APPS_ID);
     }
 
-    public static List<?> filterSection031(Context context, List<?> items) {
-        return filterSection(context, items, HIDDEN_APPS_ID_031);
+    public static List<?> filterSection031(List<?> items) {
+        Context context = application();
+        return context == null ? items : filterSection(context, items, HIDDEN_APPS_ID_031);
+    }
+
+    /** The caller cannot spare a register for the context, so look up the running application. */
+    private static Context application() {
+        try {
+            return (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
     }
 
     private static List<?> filterSection(Context context, List<?> items, int hiddenAppsId) {

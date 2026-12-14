@@ -54,11 +54,9 @@ val hideHiddenAppsPatch = smartLauncherUiPatch(
         }
 
         // Compose caches the stock menu models in a StateFlow. Filter each rendered section.
-        val composeMenus = listOf(
-            ComposePopupFingerprint to 14,
-            ComposeMenuSectionFingerprint to 3
-        )
-        for ((fingerprint, contextRegister) in composeMenus) {
+        // The result goes back into the list register the stock read just filled, so the
+        // injection needs no scratch register of its own.
+        for (fingerprint in listOf(ComposePopupFingerprint, ComposeMenuSectionFingerprint)) {
             fingerprint.apply {
                 val sectionIndex = method.instructions.indexOfFirst {
                     it.opcode == Opcode.IGET_OBJECT &&
@@ -69,9 +67,7 @@ val hideHiddenAppsPatch = smartLauncherUiPatch(
                 method.addInstructions(
                     sectionIndex + 1,
                     """
-                        invoke-static {}, $getApp
-                        move-result-object v$contextRegister
-                        invoke-static {v$contextRegister, v$listRegister}, $EXTENSION->$filterSection(Landroid/content/Context;Ljava/util/List;)Ljava/util/List;
+                        invoke-static {v$listRegister}, $EXTENSION->$filterSection(Ljava/util/List;)Ljava/util/List;
                         move-result-object v$listRegister
                     """.trimIndent()
                 )
