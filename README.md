@@ -130,7 +130,14 @@ Both switches default to on. Tap **Restart OpenBubbles** after changing either s
 
 #### OpenBubbles compatibility
 
-The current OpenBubbles patches target **2.0.0, version code 20002296** on ARM64 and ARMv7. For a 64-bit-only phone, use the ARM64 app bundle with its matching ABI and density splits. Older patch releases retain their original build requirements.
+The current OpenBubbles patches target **2.0.0, version code 20002304** on ARM64 and ARMv7. For a 64-bit-only phone, use the ARM64 app bundle with its matching ABI and density splits. Older patch releases retain their original build requirements.
+
+#### Export chat
+
+With **Export chat** selected in Morphe, open a chat, tap its name, and choose **Conversation → Export chat**.
+Choose where to save the ZIP in Android’s file picker. The archive includes `messages.json` and the photos and videos
+OpenBubbles can read or download for that chat. The transcript lists any unavailable media. Messages come from
+the phone’s local history, so the export can run while iCloud sync is offline.
 
 The signed single phone APK updates our existing patched installation in place using the same signing key. A stock installation must use its original signer for an in-place update.
 
@@ -175,7 +182,7 @@ excludes stock app classes. A source digest and artifact checksum reject stale o
 The original APK, derived host class fixture, signing material, and device data are not stored here.
 Changing the bridge requires a local rebuild with JDK 17 and the compile-only stock-derived fixture at
 `integrations/openbubbles/work/openbubbles-classes-v52.jar`. Derive it from the
-OpenBubbles 2.0.0 build 20002296 base APK using the integration instructions.
+OpenBubbles 2.0.0 build 20002304 base APK using the integration instructions.
 It is a developer input and must remain local. See the integration README for extraction and checks.
 
 ```sh
