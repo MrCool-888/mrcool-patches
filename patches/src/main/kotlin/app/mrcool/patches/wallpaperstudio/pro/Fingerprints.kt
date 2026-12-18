@@ -35,6 +35,19 @@ internal object LicenseStatusCtorFingerprint : Fingerprint(
     returnType = "V"
 )
 
+/** The shared-preferences store used by the license keys, including direct reads. */
+internal object LicensePreferencesFingerprint : Fingerprint(
+    strings = listOf(" is not a boolean", " cannot be parsed, returning default")
+)
+
+/** The typed getter for a stored preference value. */
+internal object LicensePreferencesGetFingerprint : Fingerprint(
+    classFingerprint = LicensePreferencesFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("Landroid/content/Context;"),
+    returnType = "Ljava/lang/Object;"
+)
+
 /** The paywall screen, located by the intent extras it reads in onCreate. */
 internal object PaywallOnCreateFingerprint : Fingerprint(
     strings = listOf("wallpaper_studio.paywall.feature"),
