@@ -1,3 +1,9 @@
+## [1.10.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* **WallpaperStudio:** unlock direct license preference checks ([8341571](https://github.com/MrCool-888/mrcool-patches/commit/8341571ebb2d517091829cc48f9bd65525538532))
+
 ## [1.10.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-12-18)
 
 ### ✨ New Features
