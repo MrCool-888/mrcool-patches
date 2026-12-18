@@ -148,10 +148,10 @@ The bridge serves each image in a photo collection on demand. OpenBubbles Wear 3
 
 ### Wallpaper Studio
 
-The Wallpaper Studio patch unlocks Pro on **1.0 build 012** (version code 100120),
+The Wallpaper Studio patch unlocks Pro on **1.0 build 013** (version code 100130),
 closes the paywall, and disables Firebase Analytics collection. Play Billing and
 stored purchase data are untouched; see
-[build 012 validation](docs/VALIDATION-WALLPAPER-STUDIO-1.0.012.md).
+[build 013 validation](docs/VALIDATION-WALLPAPER-STUDIO-1.0.013.md).
 
 
 ## Build

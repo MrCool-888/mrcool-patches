@@ -51,7 +51,7 @@ internal object AnalyticsLoggerFingerprint : Fingerprint(
 /** The collection switch the application calls once at startup. */
 internal object SetAnalyticsCollectionFingerprint : Fingerprint(
     classFingerprint = AnalyticsLoggerFingerprint,
-    name = "g",
+    name = "e",
     parameters = listOf("Z"),
     returnType = "V"
 )
