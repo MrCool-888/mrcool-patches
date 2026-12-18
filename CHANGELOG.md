@@ -1,3 +1,9 @@
+## [1.10.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-12-18)
+
+### ✨ New Features
+
+* **WallpaperStudio:** support 1.0 build 013 ([c7ab78e](https://github.com/MrCool-888/mrcool-patches/commit/c7ab78eb52b3d36302d0950a742dfff61eda349e))
+
 ## [1.9.0](https://github.com/MrCool-888/mrcool-patches/compare/v1.8.0...v1.9.0) (2026-12-16)
 
 ### ✨ New Features
