@@ -11,7 +11,7 @@ Get the Morphe patch bundle from the [latest stable release](https://github.com/
 Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe Manager, then select the patches you want for your app.
 
 <!-- PATCHES_START -->
-> **[v1.10.0-dev.2](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.10.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;11 patches total
+> **[v1.10.0-dev.3](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.10.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;11 patches total
 <details open>
 <summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
@@ -20,9 +20,9 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 **🎯 Supported versions:**
 
-| 6.6 build 031 |
+| 🧪&nbsp;6.6 build 032 |
 | :---: |
-| Universal APK, version code 660310. Install over a stock copy only after uninstalling it, or sign with the certificate the installed copy uses. |
+| Universal APK, version code 660320. Signature verification remains active. |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|

@@ -1,3 +1,13 @@
+## [1.10.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.2...v1.10.0-dev.3) (2026-12-19)
+
+### ✨ New Features
+
+* **SmartLauncher:** support 6.6 build 032 ([c2cee78](https://github.com/MrCool-888/mrcool-patches/commit/c2cee78b256b54351d5c2db211a7f29edaa74272))
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** preserve Buds widget size in stacks ([681ac5d](https://github.com/MrCool-888/mrcool-patches/commit/681ac5d958f74121f2f4f333ea277263045a8981))
+
 ## [1.10.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-18)
 
 ### 🐛 Bug Fixes
