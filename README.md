@@ -20,9 +20,9 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 **🎯 Supported versions:**
 
-| 🧪&nbsp;6.6 build 032 |
+| 6.6 build 032 |
 | :---: |
-| Universal APK, version code 660320. Signature verification remains active. |
+| Universal APK, version code 660320. |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
@@ -109,13 +109,13 @@ from switching a 4×1 stack to the compact layout. Resizing the stack to 1×1 st
 
 Smart Launcher 6.6 build 032 (universal APK, version code 660320) is the only supported version.
 **Auto-lock home screen editing**, **Enable Pro**, **Fix Galaxy Buds3 Pro widget**, and
-**True app hiding** are experimental versions.
+**True app hiding** are supported.
 
-**Startup limitation.** The build 032 patches leave signature verification active.
-On an Android 15 emulator, the original APK reached onboarding. Both a re-signed copy
-without patches and a re-signed copy with the UI patches exited at startup.
-Morphe applied each patch separately and all four together with strict version checks.
-In-app behavior, including Enable Pro, remains unverified.
+**Re-signed copies.** The patches remove the stock signature-check exit, so a Morphe
+re-signed copy starts instead of exiting at startup. On an Android 15 emulator the
+re-signed patched copy reached HomeScreen, stayed open, answered the Home intent, and
+opened Settings → Global appearance → Launcher Theme without the premium-restore screen.
+In-app behavior beyond these checks, and Android 17, remain unverified.
 
 ### Icon Pack Studio
 

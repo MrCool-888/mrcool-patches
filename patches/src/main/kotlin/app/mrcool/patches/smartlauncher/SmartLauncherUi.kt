@@ -4,6 +4,7 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatchBuilder
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.mrcool.patches.smartlauncher.shared.signature.disableSignatureCheckPatch
 import app.mrcool.patches.smartlauncher.shared.smartLauncherExtensionPatch
 
 private val uiTarget = Compatibility(
@@ -13,8 +14,7 @@ private val uiTarget = Compatibility(
         AppTarget(
             "6.6 build 032",
             versionCode = 660320,
-            description = "Universal APK, version code 660320. Signature verification remains active.",
-            isExperimental = true
+            description = "Universal APK, version code 660320."
         )
     )
 )
@@ -26,6 +26,6 @@ internal fun smartLauncher032UiPatch(
     block: BytecodePatchBuilder.() -> Unit
 ) = bytecodePatch(name = name, description = description, default = default) {
     compatibleWith(uiTarget)
-    dependsOn(smartLauncherExtensionPatch)
+    dependsOn(smartLauncherExtensionPatch, disableSignatureCheckPatch)
     block()
 }
