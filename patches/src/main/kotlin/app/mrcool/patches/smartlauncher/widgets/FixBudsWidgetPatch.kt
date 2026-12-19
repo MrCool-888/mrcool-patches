@@ -17,7 +17,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 @Suppress("unused")
 val fixBudsWidgetPatch = smartLauncher032UiPatch(
     name = "Fix Galaxy Buds3 Pro widget",
-    description = "Fixes widget configuration on Samsung One UI 8.5 and keeps the layout in sync with the widget or its stack."
+    description = "Fixes widget configuration on Samsung One UI 8.5, keeps the layout in sync, and fits the Disconnected status on one line."
 ) {
     execute {
         // Patching an already-patched APK: the stock call is gone but ours is there, so skip the site.
@@ -96,10 +96,16 @@ val fixBudsWidgetPatch = smartLauncher032UiPatch(
 
         // A refreshed page can become visible without a new onSizeChanged callback.
         HostRefreshFingerprint.apply {
-            if (method.instructions.any { it.references(hostSize) }) return@apply
+            val watchLabel = "Lapp/mrcool/extension/smartlauncher/BudsStatusLabel;" +
+                "->watch(Landroid/appwidget/AppWidgetHostView;)V"
             val match = instructionMatches.single()
             val host = match.getInstruction<Instruction35c>().registerC
-            method.addInstructions(match.index + 1, "invoke-static {v$host}, $hostSize")
+            // Older patched launchers already have the sizing hook but still need the label fix.
+            for (hook in listOf(hostSize, watchLabel)) {
+                if (method.instructions.none { it.references(hook) }) {
+                    method.addInstructions(match.index + 1, "invoke-static {v$host}, $hook")
+                }
+            }
         }
 
         WidgetSizeUpdateFingerprint.apply {
