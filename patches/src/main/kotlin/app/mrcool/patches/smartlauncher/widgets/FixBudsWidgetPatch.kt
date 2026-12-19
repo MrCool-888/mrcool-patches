@@ -1,10 +1,12 @@
 package app.mrcool.patches.smartlauncher.widgets
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.mrcool.patches.smartlauncher.shared.references
 import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -15,7 +17,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 @Suppress("unused")
 val fixBudsWidgetPatch = smartLauncherUiPatch(
     name = "Fix Galaxy Buds3 Pro widget",
-    description = "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size."
+    description = "Fixes widget configuration on Samsung One UI 8.5 and keeps the layout in sync with the widget or its stack."
 ) {
     execute {
         // Patching an already-patched APK: the stock call is gone but ours is there, so skip the site.
@@ -47,6 +49,59 @@ val fixBudsWidgetPatch = smartLauncherUiPatch(
         }
 
         val sizing = "Lapp/mrcool/extension/smartlauncher/WidgetSizing;"
+        val stackSizing = "Lapp/mrcool/extension/smartlauncher/BudsStackSizing;"
+        val stackSize = "$stackSizing->updateBudsStackSize(Landroid/view/View;I)Z"
+        val hostSize = "$stackSizing->updateBudsHostSize(Landroid/appwidget/AppWidgetHostView;)Z"
+        StackSizeDispatchFingerprint.apply {
+            val code = method.instructions
+            if (code.any { it.references(stackSize) }) return@apply
+            val match = instructionMatches.single()
+            val call = match.getInstruction<Instruction3rc>()
+            // Build 031 keeps the stack in v4 and the member id in v6. v3 holds the
+            // repository null check and is overwritten by hasNext on the next iteration.
+            if (call.startRegister != 5 || call.registerCount != 6 ||
+                !code[match.index - 7].references("Lginlemon/flower/widgets/stack/StackWidget;->M:Ll2d;") ||
+                code[match.index + 1].opcode != Opcode.GOTO
+            ) {
+                throw PatchException("Unexpected widget stack size dispatch")
+            }
+            method.addInstructionsWithLabels(
+                match.index,
+                """
+                    invoke-static {v4, v6}, $stackSize
+                    move-result v3
+                    if-nez v3, :next_member
+                """.trimIndent(),
+                ExternalLabel("next_member", code[match.index + 1])
+            )
+        }
+
+        HostSizeDispatchFingerprint.apply {
+            val code = method.instructions
+            if (code.any { it.references(hostSize) }) return@apply
+            if (instructionMatches.single().index != 0 || method.implementation!!.registerCount != 5) {
+                throw PatchException("Unexpected widget host size dispatch")
+            }
+            method.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static {p0}, $hostSize
+                    move-result v0
+                    if-eqz v0, :stock_host
+                    return-void
+                """.trimIndent(),
+                ExternalLabel("stock_host", code.first())
+            )
+        }
+
+        // A refreshed page can become visible without a new onSizeChanged callback.
+        HostRefreshFingerprint.apply {
+            if (method.instructions.any { it.references(hostSize) }) return@apply
+            val match = instructionMatches.single()
+            val host = match.getInstruction<Instruction35c>().registerC
+            method.addInstructions(match.index + 1, "invoke-static {v$host}, $hostSize")
+        }
+
         WidgetSizeUpdateFingerprint.apply {
             val match = instructionMatches.single()
             // Re-patching an already-patched APK: the stock call below is still the anchor,

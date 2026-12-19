@@ -28,7 +28,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 |----------|----------------|-----------|
 | [Auto-lock home screen editing](#auto-lock-home-screen-editing) | Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen. | • Re-lock after (minutes)<br>• Re-lock when the screen turns off |
 | [Enable Pro](#enable-pro) | Enables app features locked behind the subscription paywall. |  |
-| [Fix Galaxy Buds3 Pro widget](#fix-galaxy-buds3-pro-widget) | Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size. |  |
+| [Fix Galaxy Buds3 Pro widget](#fix-galaxy-buds3-pro-widget) | Fixes widget configuration on Samsung One UI 8.5 and keeps the layout in sync with the widget or its stack. |  |
 | [True app hiding](#true-app-hiding) | Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps. |  |
 
 </details>
@@ -98,6 +98,12 @@ For Smart Launcher 6.6 build 031, select the optional patch in Morphe to enable 
 Editing re-locks 15 minutes after you manually unlock it or when the screen turns off, whichever comes first.
 Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
 toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
+
+### Fix Galaxy Buds3 Pro widget
+
+When the Buds widget is in a stack, the patch uses the stack's current dimensions when
+the launcher reports a size or refreshes the widget. This keeps a narrow page measurement
+from switching a 4×1 stack to the compact layout. Resizing the stack to 1×1 still works.
 
 ### Smart Launcher version support
 

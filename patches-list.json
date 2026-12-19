@@ -147,7 +147,7 @@
     },
     {
       "name": "Fix Galaxy Buds3 Pro widget",
-      "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the widget layout in sync with its size.",
+      "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the layout in sync with the widget or its stack.",
       "default": true,
       "category": null,
       "compatiblePackages": [

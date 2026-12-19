@@ -4,6 +4,38 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import com.android.tools.smali.dexlib2.Opcode
 
+internal object StackSizeDispatchFingerprint : Fingerprint(
+    definingClass = "Lz8b;",
+    name = "invokeSuspend",
+    parameters = listOf("Ljava/lang/Object;"),
+    returnType = "Ljava/lang/Object;",
+    filters = listOf(
+        methodCall(definingClass = "Ll2d;", name = "e", opcode = Opcode.INVOKE_STATIC_RANGE)
+    )
+)
+
+private const val HOST = "Lginlemon/flower/supergrid/widget/WidgetHostView;"
+
+internal object HostSizeDispatchFingerprint : Fingerprint(
+    definingClass = HOST,
+    name = "l",
+    parameters = listOf("Z"),
+    returnType = "V",
+    filters = listOf(
+        methodCall(definingClass = "Landroid/view/View;", name = "getWidth", opcode = Opcode.INVOKE_VIRTUAL)
+    )
+)
+
+internal object HostRefreshFingerprint : Fingerprint(
+    definingClass = HOST,
+    name = "updateAppWidget",
+    parameters = listOf("Landroid/widget/RemoteViews;"),
+    returnType = "V",
+    filters = listOf(
+        methodCall(definingClass = "Lla8;", name = "updateAppWidget", opcode = Opcode.INVOKE_SUPER)
+    )
+)
+
 internal object WidgetConfigurationFingerprint : Fingerprint(
     definingClass = "Lginlemon/flower/appWidget/AppWidgetEncapsulationActivity;",
     name = "onCreate",
