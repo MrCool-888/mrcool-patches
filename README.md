@@ -94,7 +94,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 ### Auto-lock home screen editing
 
-For Smart Launcher 6.6 build 031, select the optional patch in Morphe to enable auto-lock by default.
+Select the optional patch in Morphe to enable auto-lock by default.
 Editing re-locks 15 minutes after you manually unlock it or when the screen turns off, whichever comes first.
 Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
 toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
@@ -107,13 +107,15 @@ from switching a 4×1 stack to the compact layout. Resizing the stack to 1×1 st
 
 ### Smart Launcher version support
 
-Smart Launcher 6.6 build 031 (universal APK, version code 660310) is the only supported version.
+Smart Launcher 6.6 build 032 (universal APK, version code 660320) is the only supported version.
 **Auto-lock home screen editing**, **Enable Pro**, **Fix Galaxy Buds3 Pro widget**, and
-**True app hiding** each appear once in Morphe and apply with strict validation. They include the
-shared signature-check bypass, so a re-signed patched build starts; first launch was verified on an
-Android 15 emulator. A patched build installs over a stock copy only after uninstalling it, or when
-signed with the certificate that copy already uses. Build 030 support remains in the last stable
-release, [v1.7.0](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.7.0).
+**True app hiding** are experimental versions.
+
+**Startup limitation.** The build 032 patches leave signature verification active.
+On an Android 15 emulator, the original APK reached onboarding. Both a re-signed copy
+without patches and a re-signed copy with the UI patches exited at startup.
+Morphe applied each patch separately and all four together with strict version checks.
+In-app behavior, including Enable Pro, remains unverified.
 
 ### Icon Pack Studio
 
