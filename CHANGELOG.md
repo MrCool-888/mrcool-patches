@@ -1,3 +1,9 @@
+## [1.10.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** disable signature check for build 032 patches ([e310842](https://github.com/MrCool-888/mrcool-patches/commit/e3108427985fd440f8b765a626dad8e89bd49a2c))
+
 ## [1.10.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.2...v1.10.0-dev.3) (2026-12-19)
 
 ### ✨ New Features
