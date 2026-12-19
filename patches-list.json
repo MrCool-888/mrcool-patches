@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.10.0-dev.4",
+  "version": "1.10.0-dev.5",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
@@ -147,7 +147,7 @@
     },
     {
       "name": "Fix Galaxy Buds3 Pro widget",
-      "description": "Fixes widget configuration on Samsung One UI 8.5 and keeps the layout in sync with the widget or its stack.",
+      "description": "Fixes widget configuration on Samsung One UI 8.5, keeps the layout in sync, and fits the Disconnected status on one line.",
       "default": true,
       "category": null,
       "compatiblePackages": [

@@ -1,3 +1,9 @@
+## [1.10.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** keep Buds disconnected status on one line ([1ff3e72](https://github.com/MrCool-888/mrcool-patches/commit/1ff3e72fa6c0e62514732b8982826d384cb50780))
+
 ## [1.10.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-12-19)
 
 ### 🐛 Bug Fixes
