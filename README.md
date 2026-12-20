@@ -119,9 +119,9 @@ In-app behavior beyond these checks, and Android 17, remain unverified.
 
 ### Icon Pack Studio
 
-Use the universal **2.5 build 007 Unrestricted** APK (version code 250070). Select **Unlock Pro**
+Use the universal **3.0 build 000 Unrestricted** APK (version code 300000). Select **Unlock Pro**
 in Morphe to unlock Pro features and Pro community packs and hide the **Get Pro** upsell.
-[Build 007 validation](docs/VALIDATION-IPS-2.5.0.md)
+[Build 000 validation](docs/VALIDATION-IPS-3.0.0.md)
 
 ### OpenBubbles
 
