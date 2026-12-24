@@ -107,14 +107,14 @@ from switching a 4×1 stack to the compact layout. Resizing the stack to 1×1 st
 
 ### Smart Launcher version support
 
-Smart Launcher 6.6 build 033 (universal APK, version code 660330) is the only supported version.
+Smart Launcher 6.6 build 034 (universal APK, version code 660340) is the only supported version.
 **Auto-lock home screen editing**, **Enable Pro**, **Fix Galaxy Buds3 Pro widget**, and
 **True app hiding** are supported.
 
 **Re-signed copies.** The patches include the shared signature-check bypass. Morphe
-applied each patch separately and all four together to the stock build 033 APK with
+applied each patch separately and all four together to the stock build 034 APK with
 strict fingerprint validation, and re-patching the UI patches made no further DEX
-changes. Build 033 startup and in-app behavior remain unverified on a device or emulator.
+changes. Build 034 startup and in-app behavior remain unverified on a device or emulator.
 
 ### Icon Pack Studio
 
