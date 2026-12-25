@@ -99,6 +99,12 @@ Editing re-locks 15 minutes after you manually unlock it or when the screen turn
 Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
 toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
 
+Turn on **Allow app menus while locked** in the same dialog to long-press a home screen app
+for **Get details** (App Info), **Play Store**, or **Uninstall**. If the popup shows app
+shortcuts, tap its gear to see these actions. Apps in other profiles only get **Get details**.
+Icons and widgets stay locked. This switch defaults to off and works even when automatic
+re-locking is off.
+
 ### Fix Galaxy Buds3 Pro widget
 
 When the Buds widget is in a stack, the patch uses the stack's current dimensions when
