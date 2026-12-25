@@ -99,8 +99,9 @@ Editing re-locks 15 minutes after you manually unlock it or when the screen turn
 Open **Settings → Home screen → Auto-lock home screen editing** to change the timeout (0 disables the timer),
 toggle screen-off locking, or turn off auto-lock. Tap **Save** to apply changes immediately.
 
-Turn on **Allow app menus while locked** in the same dialog to long-press a home screen app
-for **Get details** (App Info), **Play Store**, or **Uninstall**. If the popup shows app
+Turn on **Allow app menus while locked** in the same dialog to long-press an app on the
+home screen or in the app drawer, including **All apps** and sorted categories.
+Choose **Get details** (App Info), **Play Store**, or **Uninstall**. If the popup shows app
 shortcuts, tap its gear to see these actions. Apps in other profiles only get **Get details**.
 Icons and widgets stay locked. This switch defaults to off and works even when automatic
 re-locking is off.

@@ -24,10 +24,14 @@ public final class LockedAppAction {
     }
 
     public static String currentPackage(Intent intent, int profile) {
+        ComponentName component = intent.getComponent();
+        return component == null ? null : currentPackage(component.getPackageName(), profile);
+    }
+
+    public static String currentPackage(String packageName, int profile) {
         // Smart Launcher uses -1 for the default profile and UserHandle.hashCode otherwise.
         if (profile != -1 && profile != Process.myUserHandle().hashCode()) return null;
-        ComponentName component = intent.getComponent();
-        return component == null ? null : component.getPackageName();
+        return packageName == null || packageName.isEmpty() ? null : packageName;
     }
 
     public void open() {

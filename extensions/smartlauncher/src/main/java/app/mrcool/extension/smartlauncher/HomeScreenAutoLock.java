@@ -208,7 +208,7 @@ public final class HomeScreenAutoLock extends BroadcastReceiver
         appMenus.setChecked(allowAppMenusWhileLocked);
         form.addView(appMenus);
         TextView appMenusHelp = new TextView(theme);
-        appMenusHelp.setText("Long-press an app for quick actions. Icons and widgets stay locked.");
+        appMenusHelp.setText("Long-press apps on the home screen or in the app drawer. The layout stays locked.");
         form.addView(appMenusHelp);
 
         screenOff.setEnabled(enabled);
