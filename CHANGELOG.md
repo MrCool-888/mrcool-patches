@@ -1,3 +1,9 @@
+## [1.13.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-25)
+
+### ✨ New Features
+
+* **SmartLauncher:** allow locked app menus in the app drawer ([0e8453d](https://github.com/MrCool-888/mrcool-patches/commit/0e8453d113c4a515449d56afe29936cd4ec8209a)), closes [#38](https://github.com/MrCool-888/mrcool-patches/issues/38)
+
 ## [1.13.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.1...v1.13.0-dev.2) (2026-12-25)
 
 ### ✨ New Features
