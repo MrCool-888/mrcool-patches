@@ -1,3 +1,9 @@
+## [1.13.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.1...v1.13.0-dev.2) (2026-12-25)
+
+### ✨ New Features
+
+* **SmartLauncher:** allow app menus while home screen is locked ([044b8bb](https://github.com/MrCool-888/mrcool-patches/commit/044b8bb4e808c7a44eb7969e3e662c4c16e4b0c5)), closes [#38](https://github.com/MrCool-888/mrcool-patches/issues/38)
+
 ## [1.13.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.12.0...v1.13.0-dev.1) (2026-12-24)
 
 ### ✨ New Features
