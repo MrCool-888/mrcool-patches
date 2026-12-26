@@ -35,12 +35,13 @@ public final class RcsChats {
             CompositionLocalKt.staticCompositionLocalOf(() -> null);
     private static final WeakHashMap<Chat, WeakReference<StateFlow<List<String>>>> flows =
             new WeakHashMap<>();
-    private static Context application;
+    private static volatile Context application;
     private static volatile String deviceNumber;
 
     private RcsChats() {}
 
-    public static void initialize(Context context) {
+    public static synchronized void initialize(Context context) {
+        if (application != null) return;
         application = context.getApplicationContext();
         // No new permissions. Some linked phones have no SIM or do not expose their number.
         new Thread(() -> deviceNumber = readDeviceNumber(context), "RCS line lookup").start();
@@ -137,7 +138,7 @@ public final class RcsChats {
 
     static boolean isRcs(Chat chat) { return googleRoute(chat) != null; }
 
-    private static List<String> visible(GoogleChat chat, List<String> participants) {
+    static List<String> visible(GoogleChat chat, List<String> participants) {
         if (chat == null || participants.size() < 2) return participants;
         String self = application == null ? null : PatchSettings.rcsNumber(application);
         if (self == null) {

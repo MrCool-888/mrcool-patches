@@ -13,6 +13,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [32])
 class BridgeJsonTest {
+    @Test fun linkedHistoryKeepsTheExactRouteAndMessageTransport() {
+        val raw = JSONObject("""{"id":"gmessages-chat-123_456","transport":"RCS","isGroup":true,
+            "participants":["+12025550101","+12025550102"],"messages":[
+            {"id":"gmessages-message-1","text":"Hi","transport":"MMS","timestamp":5}]}""")
+        val thread = BridgeJson.thread(raw)!!
+        assertEquals("chat_gmessages-chat-123_456", thread.id)
+        assertEquals("RCS", thread.transport)
+        assertEquals("RCS", BridgeJson.summary(raw)!!.transport)
+        assertNull(thread.address)
+        assertEquals("MMS", thread.messages.single().transport)
+        assertNull(BridgeJson.thread(raw.put("transport","unknown"))!!.transport)
+    }
+
     @Test fun unsendCapabilityAndTombstoneSurviveNativeJson() {
         val recent = JSONObject().put("id", "m").put("text", "Hi").put("timestamp", 1).put("fromMe", true)
             .put("canUnsend", true)

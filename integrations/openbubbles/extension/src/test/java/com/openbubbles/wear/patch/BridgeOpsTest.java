@@ -48,6 +48,14 @@ public class BridgeOpsTest {
         });
     }
 
+    @Test public void linkedIdsNeverBecomeAddresses() {
+        String guid = "gmessages-chat-123_456789";
+        assertEquals(guid, BridgeOps.guidFromThreadId("chat_" + guid));
+        assertNull(BridgeOps.normalizeAddress(guid));
+        for (String invalid : List.of("gmessages-chat-", guid + "+other", guid + "/x", guid + "?foo", guid + ";x"))
+            assertNull(BridgeOps.guidFromThreadId(invalid));
+    }
+
     @Test public void normalizesOnlyUnambiguousSingleAddresses() {
         assertEquals("+15551234567", BridgeOps.normalizeAddress("tel:+1 (555) 123-4567"));
         assertEquals("alex+tag@example.com", BridgeOps.normalizeAddress(" MAILTO:Alex+tag@EXAMPLE.COM "));

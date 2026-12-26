@@ -20,6 +20,11 @@ internal object BridgeJson {
     private val DELIVERY_STATUSES = setOf("sending", "retrying", "sent", "delivered", "read", "failed")
     private val AVATAR_ID = Regex("avatar-[0-9a-f]{64}")
 
+    private fun transport(json: JSONObject): String? = when (val value = json.optString("transport")) {
+        "RCS", "SMS", "MMS", "iMessage" -> value
+        else -> null
+    }
+
     fun canonicalId(raw: String?): String? {
         val value = raw?.trim().orEmpty()
         if (value.isEmpty()) return null
@@ -39,6 +44,7 @@ internal object BridgeJson {
         val lastTimestamp = json.optLong("lastTimestamp", 0L)
         return WireThread(
             id = id,
+            transport = transport(json),
             title = title(json, isGroup, address),
             isGroup = isGroup,
             participants = participants(json),
@@ -62,6 +68,7 @@ internal object BridgeJson {
         val address = if (isGroup) null else address(json)
         return ThreadSummary(
             id = id,
+            transport = transport(json),
             title = title(json, isGroup, address),
             isGroup = isGroup,
             unread = json.optBoolean("unread"),
@@ -98,6 +105,7 @@ internal object BridgeJson {
         if (text.isBlank() && !attachment) return null
         return WireMessage(
             id = id,
+            transport = transport(json),
             threadId = threadId,
             text = text,
             timestamp = timestamp,

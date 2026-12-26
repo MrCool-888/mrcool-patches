@@ -14,6 +14,8 @@ import com.localob.messaging.backend.db.Attachment;
 import com.localob.messaging.backend.db.Chat_;
 import com.localob.messaging.backend.db.Database;
 import com.localob.messaging.backend.db.Message_;
+
+import com.localob.messaging.backend.db.GoogleMessage;
 import com.localob.messaging.backend.domain.BackendService;
 import com.localob.messaging.backend.domain.AssociatedMessage;
 import com.localob.messaging.backend.domain.Chat;
@@ -124,9 +126,12 @@ final class BridgeOps {
     }
 
     static JSONObject chats(JSONObject request) throws Exception {
+        if (backend() == null) return notReady(baseResponse(request.optString("requestId", null)));
+        return chatDirectory(request);
+    }
+
+    static JSONObject chatDirectory(JSONObject request) throws Exception {
         JSONObject out = baseResponse(request.optString("requestId", null));
-        BackendService backend = backend();
-        if (backend == null) return notReady(out);
         int limit = clamp(request.optInt("limit", DEFAULT_CHAT_LIMIT), 1, MAX_CHAT_LIMIT);
         int offset = clamp(request.optInt("offset", 0), 0, MAX_CHAT_OFFSET);
         List<com.localob.messaging.backend.db.Chat> entities = Database.INSTANCE.getChats().getAll();
@@ -158,6 +163,7 @@ final class BridgeOps {
             Log.w(TAG, "Skipped chat rows: deleted=" + deleted + ", routing-stub=" + routingStubs +
                     ", invalid-guid=" + invalidGuids + ", unreadable=" + unreadableRows);
         }
+        GoogleWear.addChats(chats);
         Collections.sort(chats, (left, right) -> {
             int byActivity = Long.compare(right.optLong("lastTimestamp", 0L), left.optLong("lastTimestamp", 0L));
             return byActivity != 0 ? byActivity : left.optString("id").compareTo(right.optString("id"));
@@ -169,6 +175,7 @@ final class BridgeOps {
         int index = Math.min(offset, chats.size());
         for (; index < end; index++) {
             JSONObject chat = chats.get(index);
+            if (GoogleWear.isGuid(chat.optString("id"))) GoogleWear.enrich(chat);
             names.apply(chat);
             chars += chat.toString().length() + 1;
             if (chars > MAX_COLLECTION_CHARS) break;
@@ -885,6 +892,9 @@ final class BridgeOps {
             throws Exception {
         String guid = guidFromThreadId(threadId);
         if (guid != null) {
+            // A merged chat can switch services. An explicit Google thread must
+            // stay on its own native route even if iMessage has the same address.
+            if (GoogleWear.isGuid(guid)) return GoogleWear.resolve(guid);
             Chat found = (Chat) Await.await(
                     continuation -> backend.chatById(guid, continuation), OP_TIMEOUT_MS);
             if (found != null && !guid.equals(found.getGuid())) {
@@ -928,7 +938,7 @@ final class BridgeOps {
     }
 
     static boolean validChatGuid(String value) {
-        return value != null && (CHAT_GUID.matcher(value).matches() || NATIVE_CHAT_GUID.matcher(value).matches()
+        return value != null && (GoogleWear.isGuid(value) || CHAT_GUID.matcher(value).matches() || NATIVE_CHAT_GUID.matcher(value).matches()
                 || NATIVE_GROUP_GUID.matcher(value).matches());
     }
 
@@ -982,6 +992,7 @@ final class BridgeOps {
     private static JSONObject chatJson(com.localob.messaging.backend.db.Chat chat) throws Exception {
         JSONObject out = new JSONObject();
         out.put("id", chat.getGuid());
+        if (chat.isIMessage()) out.put("transport", "iMessage");
         String address = null;
         JSONArray participants = new JSONArray();
         try {
@@ -1049,7 +1060,7 @@ final class BridgeOps {
         if (!blank(path)) out.put("avatarUri", android.net.Uri.fromFile(new java.io.File(path)).toString());
     }
 
-    private static void putGroupAvatarMembers(JSONObject out, Chat chat) {
+    static void putGroupAvatarMembers(JSONObject out, Chat chat) {
         if (!out.optBoolean("isGroup") || out.has("avatarUri")) return;
         try {
             List<OfferedProfile> offers;
@@ -1083,7 +1094,8 @@ final class BridgeOps {
         } catch (Throwable ignored) { }
     }
 
-    private static JSONObject threadJson(Chat chat, int limit) throws Exception {
+    static JSONObject threadJson(Chat chat, int limit) throws Exception {
+        if (GoogleWear.isGuid(chat.getGuid())) return GoogleWear.thread(chat.getGuid(), limit, names());
         ChatNames names = names();
         JSONObject out = new JSONObject();
         String guid = chat.getGuid();
@@ -1163,7 +1175,7 @@ final class BridgeOps {
         return messageJson(message, null, new JSONArray(), null);
     }
 
-    private static JSONObject messageJson(Message message, ChatNames names) throws Exception {
+    static JSONObject messageJson(Message message, ChatNames names) throws Exception {
         return messageJson(message, names, new JSONArray(), null);
     }
 
@@ -1174,6 +1186,7 @@ final class BridgeOps {
     private static JSONObject messageJson(Message message, ChatNames names, JSONArray reactions,
                                           com.localob.messaging.backend.db.Chat chatEntity) throws Exception {
         if (message == null || blank(message.getGuid()) || message.getGuid().length() > 512) return null;
+        if (message instanceof GoogleMessage) return GoogleWear.message((GoogleMessage) message, names);
         String text = messageText(message);
         boolean unsent = fullyUnsent(message);
         boolean attachment = false;

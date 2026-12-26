@@ -37,6 +37,7 @@ public final class EmbeddedHooks {
             synchronized (LOCK) {
                 if (started) return;
                 Context app = context.getApplicationContext();
+                RcsChats.initialize(app);
                 EmbeddedRuntime.initialize(app, new EmbeddedBackend(app));
                 started = true;
             }
@@ -53,6 +54,9 @@ public final class EmbeddedHooks {
             next.add(store.subscribe(Chat.class).observer(ignored -> scheduleBackendChanged()));
             next.add(store.subscribe(Message.class).observer(ignored -> scheduleBackendChanged()));
             next.add(store.subscribe(Attachment.class).observer(ignored -> scheduleBackendChanged()));
+            next.add(store.subscribe(com.localob.messaging.backend.db.GoogleChat.class).observer(ignored -> scheduleBackendChanged()));
+            next.add(store.subscribe(com.localob.messaging.backend.db.GoogleMessage.class).observer(ignored -> scheduleBackendChanged()));
+            next.add(store.subscribe(com.localob.messaging.backend.db.GoogleAttachment.class).observer(ignored -> scheduleBackendChanged()));
             synchronized (LOCK) {
                 if (subscriptions.isEmpty()) subscriptions.addAll(next);
                 else for (DataSubscription subscription : next) subscription.cancel();

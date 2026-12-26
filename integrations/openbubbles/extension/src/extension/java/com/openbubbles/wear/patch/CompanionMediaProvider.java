@@ -12,6 +12,9 @@ import android.util.Log;
 import com.localob.messaging.backend.db.Attachment;
 import com.localob.messaging.backend.db.Attachment_;
 import com.localob.messaging.backend.db.Database;
+import com.localob.messaging.backend.db.GoogleAttachment;
+import com.localob.messaging.backend.db.GoogleAttachment_;
+import com.localob.messaging.backend.db.GoogleMessage;
 import com.localob.messaging.backend.db.Message;
 import com.localob.messaging.backend.domain.ContentRun;
 import com.localob.messaging.backend.domain.MessageContent;
@@ -61,7 +64,13 @@ public final class CompanionMediaProvider extends ContentProvider {
         enforceCaller();
         requireReadMode(mode);
         try {
-            Attachment attachment = findAttachment(attachmentGuid(uri));
+            String guid = attachmentGuid(uri);
+            Attachment attachment;
+            try {
+                attachment = findAttachment(guid);
+            } catch (FileNotFoundException notIMessage) {
+                return openGoogleFile(findGoogleAttachment(guid));
+            }
             attachment.refreshFlows();
             if (!hasReadableFile(Database.INSTANCE.getAttachmentsDir(), attachment.getLocalPathFlow().getValue())) {
                 if (Boolean.TRUE.equals(attachment.isDownloaded())) {
@@ -90,7 +99,12 @@ public final class CompanionMediaProvider extends ContentProvider {
     public String getType(Uri uri) {
         enforceCaller();
         try {
-            return imageMime(findAttachment(attachmentGuid(uri)).getMimeType());
+            String guid = attachmentGuid(uri);
+            try {
+                return imageMime(findAttachment(guid).getMimeType());
+            } catch (FileNotFoundException notIMessage) {
+                return imageMime(findGoogleAttachment(guid).getMimeType());
+            }
         } catch (Exception e) {
             return null;
         }
@@ -157,6 +171,50 @@ public final class CompanionMediaProvider extends ContentProvider {
             if (attachment == null || !guid.equals(attachment.getGuid())) throw unavailable();
             return attachment;
         }
+    }
+
+    private static GoogleAttachment findGoogleAttachment(String guid) throws FileNotFoundException {
+        try (Query<GoogleAttachment> query = Database.INSTANCE.getGoogleAttachments().query()
+                .equal(GoogleAttachment_.guid, guid, QueryBuilder.StringOrder.CASE_SENSITIVE).build()) {
+            GoogleAttachment attachment = query.findUnique();
+            if (attachment == null || !guid.equals(attachment.getGuid())) throw unavailable();
+            GoogleMessage owner = attachment.getMessage().getTarget();
+            if (owner == null || owner.getDateDeleted() != null || owner.getDateUnsent() != null ||
+                    imageMime(attachment.getMimeType()) == null) throw unavailable();
+            return attachment.registered$local_ob_backend_release();
+        }
+    }
+
+    private ParcelFileDescriptor openGoogleFile(GoogleAttachment attachment) throws FileNotFoundException {
+        try {
+            if (!hasReadableFile(Database.INSTANCE.getAttachmentsDir(), attachment.getLocalPathFlow().getValue())) {
+                if (attachment.isDownloaded()) {
+                    Log.w("OBWearPatch", "Re-downloading stale Google attachment " + attachment.getGuid());
+                    attachment.setDownloaded(false);
+                }
+                Object downloaded = BridgeOps.Await.await(c -> attachment.download(c), DOWNLOAD_TIMEOUT_MS);
+                if (!Boolean.TRUE.equals(downloaded) && !attachment.isDownloaded()) {
+                    throw unavailable();
+                }
+            }
+            return ParcelFileDescriptor.open(localGoogleFile(attachment), ParcelFileDescriptor.MODE_READ_ONLY);
+        } catch (FileNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new FileNotFoundException("Downloaded image unavailable.");
+        }
+    }
+
+    private static File localGoogleFile(GoogleAttachment attachment) throws IOException {
+        if (attachment == null || !validAttachmentGuid(attachment.getGuid()) ||
+                !attachment.isDownloaded() || imageMime(attachment.getMimeType()) == null) {
+            throw unavailable();
+        }
+        GoogleMessage message = attachment.getMessage().getTarget();
+        if (message == null || message.getDateDeleted() != null || message.getDateUnsent() != null) throw unavailable();
+        String path = attachment.getLocalPathFlow().getValue();
+        if (path == null) throw unavailable();
+        return containedFile(Database.INSTANCE.getAttachmentsDir(), new File(path));
     }
 
     private static File localFile(Attachment attachment) throws IOException {
@@ -244,6 +302,30 @@ public final class CompanionMediaProvider extends ContentProvider {
             out.put("attachments", attachments);
         } catch (Throwable t) {
             Log.d("OBWearPatch", "Attachment metadata unavailable", t);
+        }
+    }
+
+    static void putMedia(JSONObject out, GoogleMessage message) {
+        if (message == null || message.getId() == 0L || message.getDateDeleted() != null) return;
+        try {
+            List<GoogleAttachment> source = message.attachments$local_ob_backend_release();
+            if (source == null || source.isEmpty()) return;
+            JSONArray attachments = new JSONArray();
+            Set<String> seen = new LinkedHashSet<>();
+            for (GoogleAttachment attachment : source) {
+                if (attachment == null) continue;
+                String guid = attachment.getGuid();
+                String mime = imageMime(attachment.getMimeType());
+                if (mime == null || !validAttachmentGuid(guid) || seen.contains(guid)) continue;
+                GoogleMessage owner = attachment.getMessage().getTarget();
+                if (owner == null || owner.getId() != message.getId() || owner.getDateDeleted() != null) continue;
+                seen.add(guid);
+                attachments.put(new JSONObject()
+                        .put("mediaUri", uriFor(guid).toString()).put("mediaMime", mime));
+            }
+            if (attachments.length() > 0) out.put("attachments", attachments);
+        } catch (Throwable t) {
+            Log.d("OBWearPatch", "Google attachment metadata unavailable", t);
         }
     }
 
