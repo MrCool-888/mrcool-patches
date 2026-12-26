@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.5",
+  "version": "1.13.0-dev.6",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
@@ -179,7 +179,7 @@
     },
     {
       "name": "RCS chat controls",
-      "description": "Shows direct RCS chats as DMs, opens Phone and Google Meet, and adds outgoing bubble colors to Morphe patches.",
+      "description": "Shows direct RCS chats as DMs, opens Phone and Meet, and adds message type and bubble color options to Morphe settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [

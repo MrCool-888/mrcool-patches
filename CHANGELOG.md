@@ -1,3 +1,9 @@
+## [1.13.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.5...v1.13.0-dev.6) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** recognize opened RCS DMs and add Google calls, transport labels and theme colors ([20cac2e](https://github.com/MrCool-888/mrcool-patches/commit/20cac2eef17015d1c122ef46c9458e9b85c8313e))
+
 ## [1.13.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.4...v1.13.0-dev.5) (2026-12-26)
 
 ### ✨ New Features
