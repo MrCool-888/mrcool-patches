@@ -158,6 +158,7 @@ private fun BytecodePatchContext.addRcsIdentityHooks() {
     views("ChatTitleKt", "rememberChatIdentity", 1, 1, 1)
     views("ChatTitleKt", "rememberChatContact", 0, handles = 1)
     views("ChatSettingsScreenKt", "ChatSettingsScreen", 1, 1)
+    views("GroupMembersKt", "GroupMemberList", 1)
     views("ChatSettingsScreenKt", "ChatSettingsScreen\$lambda\$43", 0, handles = 1)
     views("ChatListScreenKt", "PinnedChatTile-jfnsLPA", 1, 1)
     views("ConversationViewScreenKt", "ConversationViewBody", 1, 1)
@@ -174,12 +175,19 @@ private fun BytecodePatchContext.addRcsColorHooks() {
     val body = root.implementation!!
     val move = body.instructions[provide - 1] as? Instruction22x
     if (move?.opcode != Opcode.MOVE_OBJECT_FROM16 || move.registerA != 2 || move.registerB != 45 ||
-        body.registerCount - root.parameterTypes.size != 46 || root.parameterTypes.first() != CHAT) {
+        body.registerCount - root.parameterTypes.size != 46 || root.parameterTypes.first() != CHAT ||
+        root.parameterTypes[4] != STATE) {
         throw PatchException("Unexpected conversation CompositionLocal registers")
     }
-    // v45 is the native locals array, immediately followed by p0 (the current chat).
-    root.replaceInstruction(provide - 1, "invoke-static/range {v45 .. v46}, $RCS->withChat([$VALUE$CHAT)[$VALUE")
-    root.addInstructions(provide, "move-result-object v2")
+    // v4..v6 are free once the content lambda has captured its arguments.
+    // Keep the invite tied to this conversation's composer, including in split screen.
+    root.replaceInstruction(provide - 1, "move-object/from16 v4, v45")
+    root.addInstructions(provide, """
+        move-object/from16 v5, p0
+        move-object/from16 v6, p4
+        invoke-static {v4, v5, v6}, Lcom/openbubbles/wear/patch/RcsGroupMeet;->conversation([$VALUE$CHAT$STATE)[$VALUE
+        move-result-object v2
+    """.trimIndent())
 
     fun row(name: String, message: Int, local: Int, flag: Int, value: Int, content: Int, composer: Int, flags: Int) {
         val method = screen.methods.single { it.name == name }

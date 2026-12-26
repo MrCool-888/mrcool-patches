@@ -20,6 +20,7 @@ private const val STRING = "Ljava/lang/String;"
 private const val GROUP = "Lcom/localob/messaging/app/messaging/GroupMembersKt;"
 private const val DETAILS = "Lcom/localob/messaging/app/messaging/ChatSettingsScreenKt;"
 private const val CALLS = "Lcom/openbubbles/wear/patch/RcsCalls;"
+private const val GROUP_MEET = "Lcom/openbubbles/wear/patch/RcsGroupMeet;"
 private const val RCS_CHATS = "Lcom/openbubbles/wear/patch/RcsChats;"
 
 /** Hooks the stock header call controls; RcsCalls delegates unchanged for non-RCS chats. */
@@ -49,14 +50,25 @@ internal fun BytecodePatchContext.addRcsCallHooks() {
         throw PatchException("Unexpected RCS call control layout")
     }
 
+    // Jump to the host's empty phone slot for groups. Keep its native video button.
+    val emptyPhone = instructions[capability + 6]
+    if (instructions[capability + 2].opcode != Opcode.CONST_STRING ||
+        instructions[capability + 3].opcode != Opcode.IF_NEZ ||
+        instructions[capability + 4].opcode != Opcode.IF_EQZ ||
+        emptyPhone.opcode != Opcode.CONST ||
+        (instructions[capability + 7] as? ReferenceInstruction)?.reference.toString() !=
+            "$COMPOSER->startReplaceGroup(I)V") {
+        throw PatchException("Unexpected header phone visibility branch")
+    }
+
     // The phone and video slots have different callback, enabled and scratch registers.
     // Use each slot's live Composer so independent windows never share a call target.
     controls.addInstructions(buttonCalls[1], """
         invoke-static {v7}, $RCS_CHATS->currentChat($COMPOSER)$CHAT
         move-result-object v10
-        invoke-static {v0, v10}, $CALLS->video($FUNCTION0$CHAT)$FUNCTION0
+        invoke-static {v0, v10, v7}, $GROUP_MEET->video($FUNCTION0$CHAT$COMPOSER)$FUNCTION0
         move-result-object v0
-        invoke-static {v2, v10}, $CALLS->enabled(Z$CHAT)Z
+        invoke-static {v2, v10}, $GROUP_MEET->enabled(Z$CHAT)Z
         move-result v2
     """.trimIndent())
     controls.addInstructions(buttonCalls[0], """
@@ -67,12 +79,15 @@ internal fun BytecodePatchContext.addRcsCallHooks() {
         invoke-static {v7, v1}, $CALLS->enabled(Z$CHAT)Z
         move-result v7
     """.trimIndent())
-    controls.addInstructions(capability + 2, """
+    controls.addInstructionsWithLabels(capability + 3, """
         invoke-static {v7}, $RCS_CHATS->currentChat($COMPOSER)$CHAT
         move-result-object v14
-        invoke-static {v15, v14}, $CALLS->enabled(Z$CHAT)Z
+        invoke-static {v15, v14}, $GROUP_MEET->enabled(Z$CHAT)Z
         move-result v15
-    """.trimIndent())
+        invoke-static {v14}, $GROUP_MEET->available($CHAT)Z
+        move-result v13
+        if-nez v13, :empty_phone
+    """.trimIndent(), ExternalLabel("empty_phone", emptyPhone))
 
     val icons = mutableClassDefBy("Lcom/localob/messaging/app/messaging/ComposableSingletons\$ConversationViewScreenKt;")
     fun label(name: String, text: String, hook: String) {

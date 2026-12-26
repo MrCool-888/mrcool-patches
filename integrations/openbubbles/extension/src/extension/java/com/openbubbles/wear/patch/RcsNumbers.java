@@ -1,6 +1,6 @@
 package com.openbubbles.wear.patch;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -23,12 +23,27 @@ final class RcsNumbers {
         return phone.length() == 11 && phone.startsWith("1") ? phone.substring(1) : phone;
     }
 
-    static List<String> direct(List<String> people, String self) {
-        if (self == null || people.size() != 2) return people;
-        String first = phone(people.get(0)), second = phone(people.get(1));
-        if (first == null || second == null) return people;
-        boolean a = key(first).equals(key(self)), b = key(second).equals(key(self));
-        if (a == b) return people;
-        return Collections.singletonList(people.get(a ? 1 : 0));
+    static List<String> visible(List<String> people, String self) {
+        String normalizedSelf = phone(self);
+        if (normalizedSelf == null || people.size() < 2) return people;
+
+        String selfKey = key(normalizedSelf);
+        int selfIndex = -1;
+        for (int i = 0; i < people.size(); i++) {
+            String candidate = phone(people.get(i));
+            // Only collapse a pair into a DM if both addresses are phone numbers.
+            if (candidate == null) {
+                if (people.size() == 2) return people;
+                continue;
+            }
+            if (key(candidate).equals(selfKey)) {
+                if (selfIndex != -1) return people;
+                selfIndex = i;
+            }
+        }
+        if (selfIndex == -1) return people;
+        List<String> visible = new ArrayList<>(people);
+        visible.remove(selfIndex);
+        return visible;
     }
 }

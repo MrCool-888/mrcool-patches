@@ -152,7 +152,9 @@ One patch covers the inbox, open conversations, chat details and composer. In **
 - **Outgoing bubble color** offers native green, blue, purple or teal for RCS. **Follow app theme** uses the same outgoing colors as iMessage for RCS, SMS and MMS. Reopen the conversation to refresh existing bubbles.
 - **Your RCS number** lets you identify your own line if it still appears beside the contact. Enter the linked number with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear and save the field to restore automatic detection from the chat’s self flag or the default SMS line when Android allows it.
 
-Direct RCS conversations show one contact in the header and details. Actual groups retain their member list. These display changes leave the original chat and recipients intact.
+Direct RCS conversations show one contact in the header and details. RCS groups hide your own line from the title, avatar and member list when it can be identified. These display changes leave the original chat and recipients intact.
+
+In an RCS group, tap the **video camera** in the chat header to start a Google Meet meeting. If Meet opens its home screen, choose **New**. Copy the meeting link and return to the chat. Paste it and tap **Add to draft** to invite everyone in the conversation. Review and send the message yourself. No contacts are automatically dialed. The group header omits the phone button.
 
 In an RCS DM or a group member’s call menu, **Google Phone** opens the contact’s number in Google Phone or falls back to the system dialer. **Google Meet** passes the number to Meet when supported. Otherwise, select the contact in Meet. iMessage keeps its FaceTime actions.
 

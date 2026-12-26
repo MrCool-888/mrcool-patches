@@ -22,7 +22,7 @@ import kotlin.jvm.functions.Function2;
 /** Safe external call actions for direct RCS conversations. */
 public final class RcsCalls {
     private static final String PHONE_PACKAGE = "com.google.android.dialer";
-    private static final String MEET_PACKAGE = "com.google.android.apps.tachyon";
+    static final String MEET_PACKAGE = "com.google.android.apps.tachyon";
 
     private RcsCalls() { }
 
@@ -36,7 +36,9 @@ public final class RcsCalls {
     }
 
     public static String videoLabel(String original, Composer composer) {
-        return RcsChats.peer(RcsChats.currentChat(composer)) == null ? original : "Google Meet";
+        Chat chat = RcsChats.currentChat(composer);
+        if (RcsGroupMeet.available(chat)) return "Google Meet group call";
+        return RcsChats.peer(chat) == null ? original : "Google Meet";
     }
 
     public static boolean enabled(boolean stock, Chat chat) {
@@ -142,12 +144,17 @@ public final class RcsCalls {
         try {
             context.startActivity(targeted);
         } catch (ActivityNotFoundException | SecurityException error) {
-            Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setPackage(MEET_PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { context.startActivity(launcher); }
-            catch (ActivityNotFoundException | SecurityException unavailable) {
-                Toast.makeText(context, "Google Meet is not available", Toast.LENGTH_SHORT).show();
-            }
+            openMeet(context);
+        }
+    }
+
+    static boolean openMeet(Context context) {
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(MEET_PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { context.startActivity(launcher); return true; }
+        catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(context, "Google Meet is not available", Toast.LENGTH_SHORT).show();
+            return false;
         }
     }
 }

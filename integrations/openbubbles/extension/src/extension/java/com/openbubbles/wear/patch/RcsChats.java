@@ -138,7 +138,7 @@ public final class RcsChats {
     static boolean isRcs(Chat chat) { return googleRoute(chat) != null; }
 
     private static List<String> visible(GoogleChat chat, List<String> participants) {
-        if (chat == null || participants.size() != 2) return participants;
+        if (chat == null || participants.size() < 2) return participants;
         String self = application == null ? null : PatchSettings.rcsNumber(application);
         if (self == null) {
             for (GoogleChat.Member member : chat.getMembers$local_ob_backend_release()) {
@@ -148,7 +148,7 @@ public final class RcsChats {
                 }
             }
         }
-        return RcsNumbers.direct(participants, self != null ? self : deviceNumber);
+        return RcsNumbers.visible(participants, self != null ? self : deviceNumber);
     }
 
     public static String peer(Chat chat) {
