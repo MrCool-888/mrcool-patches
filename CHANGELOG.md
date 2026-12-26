@@ -1,3 +1,9 @@
+## [1.13.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.6...v1.13.0-dev.7) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** hide the local RCS group member and use the video button for Meet invitations ([a010d8a](https://github.com/MrCool-888/mrcool-patches/commit/a010d8aa5ca58b7ff70a2d2c4cac5b41f0f43b05))
+
 ## [1.13.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.5...v1.13.0-dev.6) (2026-12-26)
 
 ### 🐛 Bug Fixes
