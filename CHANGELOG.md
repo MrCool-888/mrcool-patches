@@ -1,3 +1,9 @@
+## [1.13.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.3...v1.13.0-dev.4) (2026-12-26)
+
+### ✨ New Features
+
+* **OpenBubbles:** support build 20002309 ([8e9948a](https://github.com/MrCool-888/mrcool-patches/commit/8e9948ae9cfac02b14727f7977bd486b07ce5b86))
+
 ## [1.13.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-25)
 
 ### ✨ New Features

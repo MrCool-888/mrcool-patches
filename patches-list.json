@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.3",
+  "version": "1.13.0-dev.4",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
@@ -71,11 +71,11 @@
             {
               "version": "2.0.0",
               "versionCodes": {
-                "ARM64_V8A": 20002304,
-                "ARMEABI_V7A": 20002304
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -133,11 +133,11 @@
             {
               "version": "2.0.0",
               "versionCodes": {
-                "ARM64_V8A": 20002304,
-                "ARMEABI_V7A": 20002304
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -195,11 +195,11 @@
             {
               "version": "2.0.0",
               "versionCodes": {
-                "ARM64_V8A": 20002304,
-                "ARMEABI_V7A": 20002304
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -225,11 +225,11 @@
             {
               "version": "2.0.0",
               "versionCodes": {
-                "ARM64_V8A": 20002304,
-                "ARMEABI_V7A": 20002304
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -341,11 +341,11 @@
             {
               "version": "2.0.0",
               "versionCodes": {
-                "ARM64_V8A": 20002304,
-                "ARMEABI_V7A": 20002304
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
