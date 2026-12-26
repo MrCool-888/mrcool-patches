@@ -1,3 +1,9 @@
+## [1.13.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.4...v1.13.0-dev.5) (2026-12-26)
+
+### ✨ New Features
+
+* **OpenBubbles:** add RCS DM presentation, outgoing colors and external call controls ([8ab33d4](https://github.com/MrCool-888/mrcool-patches/commit/8ab33d4f834b2d99045165d0687bbfc4880634bc))
+
 ## [1.13.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.3...v1.13.0-dev.4) (2026-12-26)
 
 ### ✨ New Features

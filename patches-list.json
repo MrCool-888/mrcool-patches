@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.4",
+  "version": "1.13.0-dev.5",
   "patches": [
     {
       "name": "Auto-lock home screen editing",
@@ -171,6 +171,36 @@
               "isExperimental": false,
               "minSdk": null,
               "description": "Universal APK, version code 660340."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "RCS chat controls",
+      "description": "Shows direct RCS chats as DMs, opens Phone and Google Meet, and adds outgoing bubble colors to Morphe patches.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.openbubbles.messaging",
+          "name": "OpenBubbles",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20002309,
+                "ARMEABI_V7A": 20002309
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
             }
           ]
         }
