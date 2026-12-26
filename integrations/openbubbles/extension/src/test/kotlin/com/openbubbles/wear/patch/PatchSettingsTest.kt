@@ -11,6 +11,9 @@ import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Switch
+import android.widget.EditText
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Button
 import org.json.JSONObject
@@ -103,6 +106,51 @@ class PatchSettingsTest {
         assertFalse(retryToggle().isChecked)
         retryToggle().performClick()
         assertTrue(PatchSettings.isSendRetryEnabled(context))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun rcsBubbleColorOptionsAppearOnlyWithPatchAndPersist() {
+        val packageManager = shadowOf(context.packageManager)
+        packageManager.removeService(bridgeService)
+        val unpatched = Robolectric.buildActivity(PatchSettingsActivity::class.java).setup()
+        assertTrue(radioGroups(unpatched.get().findViewById(android.R.id.content)).isEmpty())
+        assertEquals(0, PatchSettings.rcsBubbleColor(context))
+        unpatched.pause().stop().destroy()
+
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_META_DATA)
+        info.applicationInfo!!.metaData = Bundle().apply {
+            putBoolean("com.openbubbles.wear.patch.RCS_CHATS", true)
+        }
+        packageManager.installPackage(info)
+
+        val controller = Robolectric.buildActivity(PatchSettingsActivity::class.java).setup()
+        val group = radioGroups(controller.get().findViewById(android.R.id.content)).single()
+        assertEquals("Native green", (group.getChildAt(0) as RadioButton).text)
+        assertEquals("Blue", (group.getChildAt(1) as RadioButton).text)
+        assertEquals("Purple", (group.getChildAt(2) as RadioButton).text)
+        assertEquals("Teal", (group.getChildAt(3) as RadioButton).text)
+        assertEquals(1, group.checkedRadioButtonId)
+        group.check(3)
+        assertEquals(0xFFAF52DE.toInt(), PatchSettings.rcsBubbleColor(context))
+        controller.recreate()
+        val restored = radioGroups(controller.get().findViewById(android.R.id.content)).single()
+        assertEquals(3, restored.checkedRadioButtonId)
+        restored.check(4)
+        assertEquals(0xFF30B0C7.toInt(), PatchSettings.rcsBubbleColor(context))
+
+        val content = restored.parent as ViewGroup
+        val number = (0 until content.childCount).map { content.getChildAt(it) }.filterIsInstance<EditText>().single()
+        val save = buttons(content).single { it.text == "Save RCS number" }
+        number.setText("+1 202 555 0123")
+        save.performClick()
+        assertEquals("+12025550123", PatchSettings.rcsNumber(context))
+        number.setText("123")
+        save.performClick()
+        assertNotNull(number.error)
+        assertEquals("+12025550123", PatchSettings.rcsNumber(context))
+        number.setText("")
+        save.performClick()
+        assertNull(PatchSettings.rcsNumber(context))
         controller.pause().stop().destroy()
     }
 
@@ -206,6 +254,12 @@ class PatchSettingsTest {
     private fun switches(view: android.view.View): List<Switch> = when (view) {
         is Switch -> listOf(view)
         is android.view.ViewGroup -> (0 until view.childCount).flatMap { switches(view.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    private fun radioGroups(view: android.view.View): List<RadioGroup> = when (view) {
+        is RadioGroup -> listOf(view)
+        is android.view.ViewGroup -> (0 until view.childCount).flatMap { radioGroups(view.getChildAt(it)) }
         else -> emptyList()
     }
 

@@ -143,9 +143,17 @@ Select **Classic reply menu** in Morphe to add two switches under **OpenBubbles 
 **Reverse swipe-to-reply** makes incoming messages swipe left and outgoing messages swipe right, with either reply view.
 Both switches default to on. Tap **Restart OpenBubbles** after changing either switch.
 
+#### RCS chat controls
+
+In **OpenBubbles → Settings → Morphe patches**, choose native green, blue, purple, or teal for outgoing RCS bubbles. Reopen the conversation to refresh the color. Messages explicitly sent over SMS or MMS retain their original color.
+
+In a direct RCS conversation, **Call** opens the phone dialer with the contact’s number. **Google Meet** opens Meet and passes the contact’s number when supported. If Meet cannot open a number directly, choose the contact in Meet.
+
+If the inbox shows your number alongside a contact, enter **Your RCS number** with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear the field and save to restore automatic detection. Automatic detection uses the chat’s self flag or the default SMS line when Android already allows access. The patch only changes how the app displays participants. It leaves the original conversation and recipients intact.
+
 #### OpenBubbles compatibility
 
-All five patches target **OpenBubbles 2.0.0, build 20002309** on ARM64 and ARMv7. Check the build number before patching because earlier builds also display 2.0.0. For a 64-bit-only phone, use the ARM64 bundle with its matching architecture and density splits. Older patch releases retain their original build requirements.
+All six patches target **OpenBubbles 2.0.0, build 20002309** on ARM64 and ARMv7. Check the build number before patching because earlier builds also display 2.0.0. For a 64-bit-only phone, use the ARM64 bundle with its matching architecture and density splits. Older patch releases retain their original build requirements.
 
 #### Export chat
 

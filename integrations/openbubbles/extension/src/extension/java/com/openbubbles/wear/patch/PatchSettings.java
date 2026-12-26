@@ -23,6 +23,8 @@ public final class PatchSettings {
     private static final String CLASSIC_REPLY_MENU_INSTALLED = "com.openbubbles.wear.patch.CLASSIC_REPLY_MENU";
     private static final String SEND_RETRY = "send_retry_enabled";
     private static final String SEND_RETRY_INSTALLED = "com.openbubbles.wear.patch.SEND_RETRY";
+    private static final String RCS_BUBBLE_COLOR = "rcs_bubble_color";
+    private static final String RCS_CHATS_INSTALLED = "com.openbubbles.wear.patch.RCS_CHATS";
     private static final String REVERSE_SWIPE_TO_REPLY = "reverse_swipe_to_reply";
     private static Boolean classicReplyMenuActive;
     private static Boolean reverseSwipeToReplyActive;
@@ -38,6 +40,30 @@ public final class PatchSettings {
     static boolean hasSendRetryPatch(Context context) {
         return hasPatch(context, SEND_RETRY_INSTALLED);
     }
+
+    static boolean hasRcsChatsPatch(Context context) {
+        return hasPatch(context, RCS_CHATS_INSTALLED);
+    }
+
+    /** Returns 0 for the native RCS green, or the selected outgoing bubble ARGB color. */
+    static int rcsBubbleColor(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(RCS_BUBBLE_COLOR, 0);
+    }
+
+    static void setRcsBubbleColor(Context context, int color) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(RCS_BUBBLE_COLOR, color).apply();
+    }
+
+    static String rcsNumber(Context context) {
+        return RcsNumbers.phone(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("rcs_self_number", null));
+    }
+
+    static void setRcsNumber(Context context, String number) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("rcs_self_number", RcsNumbers.phone(number)).apply();
+    }
+
 
     private static boolean hasPatch(Context context, String marker) {
         try {

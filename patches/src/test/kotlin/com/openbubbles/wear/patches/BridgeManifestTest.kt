@@ -143,9 +143,9 @@ class BridgeManifestTest {
         assertEquals(0, document.getElementsByTagName("package").length)
     }
 
-    @Test fun `all five patches advertise the same supported OpenBubbles build`() {
+    @Test fun `all six patches advertise the same supported OpenBubbles build`() {
         val patches = listOf(classicReplyMenuPatch, openBubblesChatExportPatch, readyNotificationSettingsPatch,
-            openBubblesSendRetryPatch, openBubblesWearBridgePatch)
+            openBubblesSendRetryPatch, openBubblesWearBridgePatch, rcsChatsPatch)
         for (patch in patches) {
             val app = requireNotNull(patch.compatibility).single()
             assertEquals("com.openbubbles.messaging", app.packageName)

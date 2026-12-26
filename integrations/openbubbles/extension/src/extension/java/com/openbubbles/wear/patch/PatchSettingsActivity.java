@@ -6,7 +6,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -101,6 +104,68 @@ public final class PatchSettingsActivity extends Activity {
             retryDetail.setText("Retries once for messages sent from your phone or watch. Changes apply immediately.");
             retryDetail.setTextSize(14);
             content.addView(retryDetail);
+        }
+        if (PatchSettings.hasRcsChatsPatch(this)) {
+            TextView rcsTitle = new TextView(this);
+            rcsTitle.setText("Outgoing RCS bubble color");
+            rcsTitle.setTextSize(18);
+            rcsTitle.setPadding(0, padding, 0, 0);
+            content.addView(rcsTitle);
+
+            RadioGroup rcsColors = new RadioGroup(this);
+            rcsColors.setOrientation(LinearLayout.VERTICAL);
+            rcsColors.setContentDescription("Choose the color for outgoing RCS message bubbles");
+            int[] colors = {0, 0xFF0A84FF, 0xFFAF52DE, 0xFF30B0C7};
+            String[] labels = {"Native green", "Blue", "Purple", "Teal"};
+            int selected = PatchSettings.rcsBubbleColor(this);
+            for (int i = 0; i < colors.length; i++) {
+                RadioButton option = new RadioButton(this);
+                option.setId(i + 1);
+                option.setText(labels[i]);
+                option.setTextSize(16);
+                android.graphics.drawable.GradientDrawable swatch = new android.graphics.drawable.GradientDrawable();
+                swatch.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                swatch.setSize(padding, padding);
+                swatch.setColor(colors[i] == 0 ? 0xFF43CC47 : colors[i]);
+                option.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, swatch, null);
+                option.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+                option.setChecked(selected == colors[i]);
+                rcsColors.addView(option);
+            }
+            content.addView(rcsColors);
+            TextView rcsDetail = new TextView(this);
+            rcsDetail.setText("Applies to outgoing RCS bubbles. Reopen the conversation to refresh its messages.");
+            rcsDetail.setTextSize(14);
+            content.addView(rcsDetail);
+            rcsColors.setOnCheckedChangeListener((group, checkedId) -> {
+                if (checkedId > 0 && checkedId <= colors.length) {
+                    PatchSettings.setRcsBubbleColor(this, colors[checkedId - 1]);
+                }
+            });
+
+            TextView numberDetail = new TextView(this);
+            numberDetail.setText("If your number appears beside a contact, enter your Google Messages number with country code. Leave blank for automatic detection.");
+            numberDetail.setPadding(0, padding, 0, 0);
+            content.addView(numberDetail);
+            EditText phone = new EditText(this);
+            phone.setHint("Your RCS number (optional)");
+            phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+            phone.setText(PatchSettings.rcsNumber(this));
+            content.addView(phone);
+            Button save = new Button(this);
+            save.setText("Save RCS number");
+            save.setOnClickListener(view -> {
+                String value = phone.getText().toString().trim();
+                if (!value.isEmpty() && RcsNumbers.phone(value) == null) {
+                    phone.setError("Enter a phone number with country code.");
+                    return;
+                }
+                PatchSettings.setRcsNumber(this, value);
+                phone.setText(PatchSettings.rcsNumber(this));
+                android.widget.Toast.makeText(this, "Saved. Restart OpenBubbles to refresh chats.",
+                        android.widget.Toast.LENGTH_LONG).show();
+            });
+            content.addView(save);
         }
         boolean hasBridge;
         try {
