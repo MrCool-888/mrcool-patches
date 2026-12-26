@@ -11,7 +11,7 @@ internal const val SERVICE_CLASS = "Lcom/openbubbles/wear/bridge/WearBridgeServi
 private const val MEDIA_PROVIDER_CLASS = "Lcom/openbubbles/wear/patch/CompanionMediaProvider;"
 private const val OPENBUBBLES_PACKAGE = "com.openbubbles.messaging"
 private const val OPENBUBBLES_VERSION = "2.0.0"
-private const val OPENBUBBLES_BUILD = 20002304
+private const val OPENBUBBLES_BUILD = 20002309
 private const val SEND_RETRY_INSTALLED = "com.openbubbles.wear.patch.SEND_RETRY"
 
 internal val openBubblesCompatibility = Compatibility(
@@ -19,6 +19,7 @@ internal val openBubblesCompatibility = Compatibility(
     name = "OpenBubbles",
     targets = listOf(AppTarget(
         version = OPENBUBBLES_VERSION,
+        minSdk = 29,
         versionCodes = mapOf(SupportedAbi.ARM64_V8A to OPENBUBBLES_BUILD, SupportedAbi.ARMEABI_V7A to OPENBUBBLES_BUILD),
     )),
 )

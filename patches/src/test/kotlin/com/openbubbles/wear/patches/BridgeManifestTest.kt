@@ -1,6 +1,7 @@
 package com.openbubbles.wear.patches
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.SupportedAbi
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class BridgeManifestTest {
     }.newDocumentBuilder().parse(
         """
         <manifest xmlns:android="$ANDROID_NS" package="com.openbubbles.messaging"
-            android:versionName="2.0.0" android:versionCode="20002304">
+            android:versionName="2.0.0" android:versionCode="20002309">
             $queries
             <application android:name="com.localob.messaging.shell.ShellApplication">
                 <receiver android:name="private.Receiver" android:exported="false"/>
@@ -142,14 +143,28 @@ class BridgeManifestTest {
         assertEquals(0, document.getElementsByTagName("package").length)
     }
 
+    @Test fun `all five patches advertise the same supported OpenBubbles build`() {
+        val patches = listOf(classicReplyMenuPatch, openBubblesChatExportPatch, readyNotificationSettingsPatch,
+            openBubblesSendRetryPatch, openBubblesWearBridgePatch)
+        for (patch in patches) {
+            val app = requireNotNull(patch.compatibility).single()
+            assertEquals("com.openbubbles.messaging", app.packageName)
+            val target = app.targets.single()
+            assertEquals("2.0.0", target.version)
+            assertEquals(29, target.minSdk)
+            assertEquals(mapOf(SupportedAbi.ARM64_V8A to 20002309, SupportedAbi.ARMEABI_V7A to 20002309),
+                target.versionCodes)
+        }
+    }
+
     @Test fun `rejects wrong package version and version code even if compatibility is forced`() {
-        requireSupportedVersion("com.openbubbles.messaging", "2.0.0", "20002304")
+        requireSupportedVersion("com.openbubbles.messaging", "2.0.0", "20002309")
         listOf(
-            Triple("com.example.other", "2.0.0", "20002304"),
-            Triple("com.openbubbles.messaging", "2.0.1", "20002304"),
-            Triple("com.openbubbles.messaging", "2.0.0", "20002296"),
-            Triple("com.openbubbles.messaging", "2.0.0", "020002304"),
-            Triple("com.openbubbles.messaging", "2.0.0 ", "20002304"),
+            Triple("com.example.other", "2.0.0", "20002309"),
+            Triple("com.openbubbles.messaging", "2.0.1", "20002309"),
+            Triple("com.openbubbles.messaging", "2.0.0", "20002304"),
+            Triple("com.openbubbles.messaging", "2.0.0", "020002309"),
+            Triple("com.openbubbles.messaging", "2.0.0 ", "20002309"),
         ).forEach { (name, version, code) ->
             assertFailsWith<PatchException> { requireSupportedVersion(name, version, code) }
         }

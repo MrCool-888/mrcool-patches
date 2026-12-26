@@ -145,7 +145,7 @@ Both switches default to on. Tap **Restart OpenBubbles** after changing either s
 
 #### OpenBubbles compatibility
 
-The current OpenBubbles patches target **2.0.0, version code 20002304** on ARM64 and ARMv7. For a 64-bit-only phone, use the ARM64 app bundle with its matching ABI and density splits. Older patch releases retain their original build requirements.
+All five patches target **OpenBubbles 2.0.0, build 20002309** on ARM64 and ARMv7. Check the build number before patching because earlier builds also display 2.0.0. For a 64-bit-only phone, use the ARM64 bundle with its matching architecture and density splits. Older patch releases retain their original build requirements.
 
 #### Export chat
 
@@ -197,7 +197,7 @@ excludes stock app classes. A source digest and artifact checksum reject stale o
 The original APK, derived host class fixture, signing material, and device data are not stored here.
 Changing the bridge requires a local rebuild with JDK 17 and the compile-only stock-derived fixture at
 `integrations/openbubbles/work/openbubbles-classes-v52.jar`. Derive it from the
-OpenBubbles 2.0.0 build 20002304 base APK using the integration instructions.
+OpenBubbles 2.0.0 build 20002309 base APK using the integration instructions.
 It is a developer input and must remain local. See the integration README for extraction and checks.
 
 ```sh

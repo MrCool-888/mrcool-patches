@@ -16,7 +16,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -25,7 +25,8 @@ import java.util.concurrent.TimeUnit
 class PatchBridgeIntegrationTest {
     private lateinit var context: Context
     private lateinit var backend: FakeBackend
-    private val requests = Collections.synchronizedList(mutableListOf<JSONObject>())
+    // The backend appends on its worker while the test polls and iterates on the main thread.
+    private val requests = CopyOnWriteArrayList<JSONObject>()
     private val id = "chat_iMessage;-;+15551234567"
 
     @Before fun reset() {
@@ -343,9 +344,9 @@ class PatchBridgeIntegrationTest {
 
         override fun execute(json: String): String {
             val request = JSONObject(json)
-            requests.add(request)
             activeRequests++
             return try {
+                requests.add(request)
                 beforeRespond?.invoke(request)
                 respond(request)
             } finally {

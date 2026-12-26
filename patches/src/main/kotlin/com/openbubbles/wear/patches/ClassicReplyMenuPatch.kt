@@ -102,10 +102,14 @@ private fun BytecodePatchContext.addClassicReplyHooks() {
     """.trimIndent())
 
     val transcript = chat.methods.single { it.name == "ConversationViewBody\$lambda\$92\$4\$0\$1\$1\$5\$0\$0\$3" }
-    val nativeSwipe = "${CONVERSATION.dropLast(1)}\$\$ExternalSyntheticLambda308;-><init>($MUTABLE_STATE)V"
     val transcriptInstructions = transcript.implementation!!.instructions
-    val swipeConstructor = transcriptInstructions.indices.singleOrNull {
-        (transcriptInstructions[it] as? ReferenceInstruction)?.reference.toString() == nativeSwipe
+    // R8 renumbers the lambdas between builds. Only the swipe callback consumes a MessageRef.
+    val swipeConstructor = transcriptInstructions.indices.singleOrNull { index ->
+        val type = transcriptInstructions[index].conversationLambda(listOf(MUTABLE_STATE)) ?: return@singleOrNull false
+        val invoke = classDefBy(type).methods.singleOrNull { it.name == "invoke" } ?: return@singleOrNull false
+        invoke.implementation?.instructions?.any {
+            it.opcode == Opcode.CHECK_CAST && (it as ReferenceInstruction).reference.toString() == MESSAGE_REF
+        } == true
     } ?: throw PatchException("Expected one swipe callback in the main transcript")
     val constructor = transcriptInstructions[swipeConstructor] as? Instruction35c
     val remember = transcriptInstructions.getOrNull(swipeConstructor + 1) as? Instruction35c
@@ -124,11 +128,12 @@ private fun BytecodePatchContext.addClassicReplyHooks() {
     val bubble = chat.methods.single { it.name == "MessageBubble-4u75S8o" }
     val bubbleInstructions = bubble.implementation!!.instructions
     // Mark the remembered actions for single and grouped message parts.
-    for (lambda in listOf(178, 162)) {
-        val actionConstructor = "${CONVERSATION.dropLast(1)}\$\$ExternalSyntheticLambda$lambda;-><init>($FUNCTION1${MESSAGE}I)V"
-        val index = bubbleInstructions.indices.singleOrNull {
-            (bubbleInstructions[it] as? ReferenceInstruction)?.reference.toString() == actionConstructor
-        } ?: throw PatchException("Expected native swipe action $lambda")
+    val actions = bubbleInstructions.indices.filter {
+        bubbleInstructions[it].conversationLambda(dispatchSwipe.parameterTypes) != null
+    }
+    if (actions.size != 2) throw PatchException("Expected both native swipe actions")
+    // Insert from the end so the earlier index is still valid.
+    for (index in actions.asReversed()) {
         val action = bubbleInstructions[index] as? Instruction35c
         val store = bubbleInstructions.getOrNull(index + 1) as? Instruction35c
         if (action?.opcode != Opcode.INVOKE_DIRECT || action.registerCount != 4 ||
@@ -160,22 +165,21 @@ private fun BytecodePatchContext.addClassicReplyHooks() {
         move-result v6
     """.trimIndent())
 
-    val swipeBodies = listOf(
-        "MessageBubble_4u75S8o\$lambda\$40\$0\$0\$0\$0\$0",
-        "MessageBubble_4u75S8o\$lambda\$40\$0\$0\$10\$0\$0",
-    )
-    for (name in swipeBodies) {
-        val handler = chat.methods.single { it.name == name }
+    val swipeBodies = chat.methods.filter {
+        it.name.startsWith("MessageBubble_4u75S8o\$lambda\$") && it.parameterTypes == dispatchSwipe.parameterTypes
+    }
+    if (swipeBodies.size != 2) throw PatchException("Expected both native swipe handlers")
+    for (handler in swipeBodies) {
         val implementation = handler.implementation ?: throw PatchException("Missing swipe handler")
         val instructions = implementation.instructions
-        if (handler.parameterTypes != dispatchSwipe.parameterTypes || implementation.registerCount != 3 ||
+        if (implementation.registerCount != 3 ||
             instructions.size != 5 ||
             (instructions[0] as? ReferenceInstruction)?.reference.toString() !=
                 "${APP}ReplyThreadingKt;->resolveReplyTarget(${MESSAGE}I)$MESSAGE_REF" ||
             instructions[1].opcode != Opcode.MOVE_RESULT_OBJECT ||
             (instructions[2] as? ReferenceInstruction)?.reference.toString() !=
                 "$FUNCTION1->invoke(Ljava/lang/Object;)Ljava/lang/Object;") {
-            throw PatchException("Unexpected native swipe handler $name")
+            throw PatchException("Unexpected native swipe handler ${handler.name}")
         }
         handler.replaceInstruction(0, BuilderInstruction35c(Opcode.INVOKE_STATIC, 3, 0, 1, 2, 0, 0, dispatchSwipe))
         implementation.removeInstruction(2)
@@ -226,6 +230,15 @@ private fun BytecodePatchContext.addClassicReplyHooks() {
 
 private fun hook(name: String, parameters: List<String>, result: String) =
     ImmutableMethodReference(INLINE_REPLY, name, parameters, result)
+
+private fun Instruction.conversationLambda(captures: List<CharSequence>): String? {
+    if (opcode != Opcode.INVOKE_DIRECT) return null
+    val method = (this as? ReferenceInstruction)?.reference as? MethodReference ?: return null
+    return method.definingClass.takeIf {
+        it.startsWith("${CONVERSATION.dropLast(1)}\$\$ExternalSyntheticLambda") &&
+            method.name == "<init>" && method.parameterTypes == captures
+    }
+}
 
 private fun Instruction.isMove(
     opcode: Opcode, destination: Int, source: Int,
