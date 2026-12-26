@@ -146,11 +146,15 @@ Both switches default to on. Tap **Restart OpenBubbles** after changing either s
 
 #### RCS chat controls
 
-In **OpenBubbles → Settings → Morphe patches**, choose native green, blue, purple, or teal for outgoing RCS bubbles. Reopen the conversation to refresh the color. Messages explicitly sent over SMS or MMS retain their original color.
+One patch covers the inbox, open conversations, chat details and composer. In **OpenBubbles → Settings → Morphe patches → RCS chat controls** you can change these settings.
 
-In a direct RCS conversation, **Call** opens the phone dialer with the contact’s number. **Google Meet** opens Meet and passes the contact’s number when supported. If Meet cannot open a number directly, choose the contact in Meet.
+- **Show message type** is on by default. The empty composer shows RCS, iMessage, SMS or MMS for the current route. On the SMS route, groups, media and a subject indicate MMS. The carrier can still change the final delivery method. Turn this off to restore **Message**.
+- **Outgoing bubble color** offers native green, blue, purple or teal for RCS. **Follow app theme** uses the same outgoing colors as iMessage for RCS, SMS and MMS. Reopen the conversation to refresh existing bubbles.
+- **Your RCS number** lets you identify your own line if it still appears beside the contact. Enter the linked number with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear and save the field to restore automatic detection from the chat’s self flag or the default SMS line when Android allows it.
 
-If the inbox shows your number alongside a contact, enter **Your RCS number** with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear the field and save to restore automatic detection. Automatic detection uses the chat’s self flag or the default SMS line when Android already allows access. The patch only changes how the app displays participants. It leaves the original conversation and recipients intact.
+Direct RCS conversations show one contact in the header and details. Actual groups retain their member list. These display changes leave the original chat and recipients intact.
+
+In an RCS DM or a group member’s call menu, **Google Phone** opens the contact’s number in Google Phone or falls back to the system dialer. **Google Meet** passes the number to Meet when supported. Otherwise, select the contact in Meet. iMessage keeps its FaceTime actions.
 
 #### OpenBubbles compatibility
 

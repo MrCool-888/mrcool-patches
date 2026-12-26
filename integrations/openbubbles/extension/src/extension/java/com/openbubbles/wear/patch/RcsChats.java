@@ -7,11 +7,16 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.CompositionLocalKt;
 import androidx.compose.runtime.ProvidableCompositionLocal;
 import androidx.compose.runtime.ProvidedValue;
+import com.localob.messaging.app.messaging.ContactPickerState;
+import com.localob.messaging.app.messaging.composer.MessageComposerState;
+import com.localob.messaging.app.theme.MessagingThemeKt;
 import com.localob.messaging.backend.db.GoogleChat;
 import com.localob.messaging.backend.db.GoogleMessage;
 import com.localob.messaging.backend.domain.Chat;
 import com.localob.messaging.backend.domain.DerivedStateFlow;
 import com.localob.messaging.backend.domain.Message;
+import com.localob.messaging.backend.domain.MergedChat;
+import com.localob.messaging.backend.domain.MorpheRcsRoute;
 import com.localob.messaging.backend.rust.GmTransport;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
@@ -26,7 +31,9 @@ public final class RcsChats {
             CompositionLocalKt.staticCompositionLocalOf(() -> null);
     private static final ProvidableCompositionLocal<Boolean> RCS =
             CompositionLocalKt.staticCompositionLocalOf(() -> null);
-    private static final WeakHashMap<GoogleChat, WeakReference<StateFlow<List<String>>>> flows =
+    private static final ProvidableCompositionLocal<ContactPickerState> PICKER =
+            CompositionLocalKt.staticCompositionLocalOf(() -> null);
+    private static final WeakHashMap<Chat, WeakReference<StateFlow<List<String>>>> flows =
             new WeakHashMap<>();
     private static Context application;
     private static volatile String deviceNumber;
@@ -63,6 +70,32 @@ public final class RcsChats {
 
     public static Chat currentChat(Composer composer) { return composer.consume(CHAT); }
 
+    public static ProvidedValue<?>[] draftValues(ProvidedValue<?> sms, ContactPickerState picker, Chat chat) {
+        return new ProvidedValue<?>[] { sms, PICKER.provides(picker), CHAT.provides(chat) };
+    }
+
+    // Use the composer's live route rather than the transport of the last received message.
+    public static String placeholder(MessageComposerState state, Composer composer) {
+        if (application == null || !PatchSettings.showMessageType(application)) return "Message";
+        Chat chat = currentChat(composer);
+        boolean sms = Boolean.TRUE.equals(composer.consume(MessagingThemeKt.getLocalIsSms()));
+        boolean group;
+        if (chat == null) {
+            ContactPickerState picker = composer.consume(PICKER);
+            if (picker == null || picker.getSelected().isEmpty()) return "Message";
+            group = picker.getSelected().size() > 1;
+        } else {
+            if (isRcs(chat)) return "RCS";
+            group = chat.isGroup();
+        }
+        if (!sms) return "iMessage";
+        String subject = state.getSubject();
+        boolean media = !state.getAttachments().isEmpty() || !state.getKlipyStickers().isEmpty()
+                || !state.getStickersMade().isEmpty() || !state.getStickersUsed().isEmpty()
+                || state.getPickedApp() != null;
+        return group || media || (subject != null && !subject.isEmpty()) ? "MMS" : "SMS";
+    }
+
     // Keep the host SMS flag. Supply a separate value for each row, including thread replies.
     public static ProvidedValue<?>[] messageValues(ProvidableCompositionLocal<Boolean> sms,
             Boolean isSms, Message message) {
@@ -81,21 +114,31 @@ public final class RcsChats {
         return new ProvidedValue<?>[] {sms.provides(isSms), RCS.provides(rcs)};
     }
 
+    // Reuse the original sentBubbleColors branch, including the active theme's contrast logic.
+    public static boolean useSmsAccent(boolean sms) {
+        return sms && (application == null || PatchSettings.rcsBubbleColor(application) != PatchSettings.FOLLOW_THEME);
+    }
+
     // Only called on the outgoing SMS-family fill path. Compose packs sRGB in the high word.
     public static long bubbleColor(long original, Composer composer) {
         Boolean rcs = composer.consume(RCS);
         if (rcs == null) rcs = isRcs(currentChat(composer));
         if (!rcs || application == null) return original;
         int argb = PatchSettings.rcsBubbleColor(application);
-        return argb == 0 ? original : ((long) argb) << 32;
+        return argb == 0 || argb == PatchSettings.FOLLOW_THEME ? original : ((long) argb) << 32;
     }
 
-    private static boolean isRcs(Chat chat) {
-        return chat instanceof GoogleChat && ((GoogleChat) chat).isRcs();
+    // The inbox can supply GoogleChat directly. Opening even a single thread through
+    // MergedBackendService.chatById wraps it. Only examine the currently routed member.
+    private static GoogleChat googleRoute(Chat chat) {
+        if (chat instanceof MergedChat) chat = MorpheRcsRoute.thread((MergedChat) chat);
+        return chat instanceof GoogleChat && ((GoogleChat) chat).isRcs() ? (GoogleChat) chat : null;
     }
+
+    static boolean isRcs(Chat chat) { return googleRoute(chat) != null; }
 
     private static List<String> visible(GoogleChat chat, List<String> participants) {
-        if (!chat.isRcs() || participants.size() != 2) return participants;
+        if (chat == null || participants.size() != 2) return participants;
         String self = application == null ? null : PatchSettings.rcsNumber(application);
         if (self == null) {
             for (GoogleChat.Member member : chat.getMembers$local_ob_backend_release()) {
@@ -109,8 +152,9 @@ public final class RcsChats {
     }
 
     public static String peer(Chat chat) {
-        if (!isRcs(chat)) return null;
-        List<String> people = visible((GoogleChat) chat, chat.getParticipantsFlow().getValue());
+        GoogleChat google = googleRoute(chat);
+        if (google == null) return null;
+        List<String> people = visible(google, chat.getParticipantsFlow().getValue());
         return people.size() == 1 ? RcsNumbers.phone(people.get(0)) : null;
     }
 
@@ -124,15 +168,14 @@ public final class RcsChats {
 
     public static StateFlow<List<String>> participants(Chat chat) {
         if (!isRcs(chat)) return chat.getParticipantsFlow();
-        GoogleChat google = (GoogleChat) chat;
         synchronized (flows) {
-            WeakReference<StateFlow<List<String>>> entry = flows.get(google);
+            WeakReference<StateFlow<List<String>>> entry = flows.get(chat);
             StateFlow<List<String>> flow = entry == null ? null : entry.get();
             if (flow == null) {
-                StateFlow<List<String>> source = google.getParticipantsFlow();
-                flow = new DerivedStateFlow<>(() -> visible(google, source.getValue()),
-                        FlowKt.map(source, (list, continuation) -> visible(google, list)));
-                flows.put(google, new WeakReference<>(flow));
+                StateFlow<List<String>> source = chat.getParticipantsFlow();
+                flow = new DerivedStateFlow<>(() -> visible(googleRoute(chat), source.getValue()),
+                        FlowKt.map(source, (list, continuation) -> visible(googleRoute(chat), list)));
+                flows.put(chat, new WeakReference<>(flow));
             }
             return flow;
         }

@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction3rc
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22x
@@ -16,6 +17,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22x
 private const val UI = "Lcom/localob/messaging/app/messaging/"
 private const val SCREEN = "Lcom/localob/messaging/app/messaging/ConversationViewScreenKt;"
 private const val CHAT = "Lcom/localob/messaging/backend/domain/Chat;"
+private const val MERGED = "Lcom/localob/messaging/backend/domain/MergedChat;"
+private const val OUTBOUND = "Lcom/localob/messaging/backend/domain/MergedChat\$Outbound;"
+private const val ADAPTER = "Lcom/localob/messaging/backend/domain/MorpheRcsRoute;"
+private const val PICKER = "Lcom/localob/messaging/app/messaging/ContactPickerState;"
+private const val STATE = "Lcom/localob/messaging/app/messaging/composer/MessageComposerState;"
 private const val MESSAGE = "Lcom/localob/messaging/backend/domain/Message;"
 private const val RCS = "Lcom/openbubbles/wear/patch/RcsChats;"
 private const val FLOW = "Lkotlinx/coroutines/flow/StateFlow;"
@@ -35,7 +41,7 @@ private val rcsManifest = resourcePatch {
 @Suppress("unused")
 val rcsChatsPatch = bytecodePatch(
     name = "RCS chat controls",
-    description = "Shows direct RCS chats as DMs, opens Phone and Google Meet, and adds outgoing bubble colors to Morphe patches.",
+    description = "Shows direct RCS chats as DMs, opens Phone and Meet, and adds message type and bubble color options to Morphe settings.",
 ) {
     compatibleWith(openBubblesCompatibility)
     dependsOn(sharedSettingsPatch, rcsManifest)
@@ -43,6 +49,8 @@ val rcsChatsPatch = bytecodePatch(
         val app = mutableClassDefBy("Lcom/localob/messaging/app/LocalObApplication;")
         val startup = app.methods.single { it.name == "onCreate" && it.parameterTypes.isEmpty() }
         startup.addInstructions(1, "invoke-static/range {p0 .. p0}, $RCS->initialize(Landroid/content/Context;)V")
+        linkRcsThread()
+        addTransportPlaceholder()
         addRcsIdentityHooks()
         addRcsColorHooks()
         addRcsCallHooks()
@@ -61,6 +69,66 @@ private fun MutableMethod.call(index: Int, opcode: Opcode, vararg registers: Int
         throw PatchException("Unexpected RCS invocation at $name index $index")
     }
     return call
+}
+
+// MergedBackendService wraps even a single GoogleChat when opening it. Read the same
+// route as the native composer. Never call threadForNextMessage, which can create a chat.
+private fun BytecodePatchContext.linkRcsThread() {
+    val route = classDefBy(MERGED).methods.single { it.name == "access\$outbound" }
+    val thread = classDefBy(OUTBOUND).methods.single { it.name == "getThread" }
+    val adapter = mutableClassDefBy(ADAPTER).methods.single { it.name == "thread" }
+    val original = adapter.implementation!!.instructions.singleOrNull()
+    if (route.parameterTypes != listOf(MERGED) || route.returnType != OUTBOUND ||
+        thread.parameterTypes.isNotEmpty() || thread.returnType != CHAT ||
+        adapter.parameterTypes != listOf(MERGED) || adapter.returnType != CHAT ||
+        adapter.implementation!!.registerCount != 1 || original?.opcode != Opcode.RETURN_OBJECT) {
+        throw PatchException("Unexpected merged chat route")
+    }
+    adapter.addInstructions(0, """
+        invoke-static {v0}, $route
+        move-result-object v0
+        invoke-virtual {v0}, $thread
+        move-result-object v0
+    """.trimIndent())
+}
+
+private fun BytecodePatchContext.addTransportPlaceholder() {
+    // Only replace the default string. Keep explicit placeholders such as inline edits.
+    val field = mutableClassDefBy(UI + "composer/MessageComposerBarKt;").methods.single {
+        it.name == "StyledMessageTextField-GHTll3U"
+    }
+    val body = field.implementation!!
+    val label = field.refs("Message").single()
+    val state = body.instructions.first() as? Instruction22x
+    val composer = field.refs("$COMPOSER->startRestartGroup(I)$COMPOSER").single()
+    if (field.parameterTypes.first() != STATE || state?.registerA != 1 || state.registerB != 64 ||
+        (body.instructions[composer + 1] as? OneRegisterInstruction)?.registerA != 12 ||
+        (body.instructions[label] as? OneRegisterInstruction)?.registerA != 3 ||
+        body.instructions[label - 1].opcode != Opcode.IF_EQZ) {
+        throw PatchException("Unexpected message placeholder registers")
+    }
+    field.addInstructions(label + 1, """
+        invoke-static {v1, v12}, $RCS->placeholder($STATE$COMPOSER)Ljava/lang/String;
+        move-result-object v3
+    """.trimIndent())
+
+    // The new-conversation composer has a separate provider and may have no chat yet.
+    val draft = mutableClassDefBy(UI + "NewChatScreenKt;").methods.single {
+        it.name == "NewChatScreen\$lambda\$47\$0\$1"
+    }
+    val provider = draft.refs("$PROVIDER($VALUE$CONTENT$COMPOSER" + "I)V").single()
+    draft.call(provider, Opcode.INVOKE_STATIC, 1, 2, 0, 3)
+    if (draft.parameterTypes.first() != PICKER || draft.parameterTypes[5] != CHAT ||
+        draft.implementation!!.registerCount - draft.parameterTypes.size != 26) {
+        throw PatchException("Unexpected recipient picker registers")
+    }
+    draft.replaceInstruction(provider, "invoke-static {v1, v2, v0, v3}, $PROVIDER([$VALUE$CONTENT$COMPOSER" + "I)V")
+    draft.addInstructions(provider, """
+        move-object/from16 v4, p0
+        move-object/from16 v5, p5
+        invoke-static {v1, v4, v5}, $RCS->draftValues($VALUE$PICKER$CHAT)[$VALUE
+        move-result-object v1
+    """.trimIndent())
 }
 
 private fun BytecodePatchContext.addRcsIdentityHooks() {
@@ -135,11 +203,22 @@ private fun BytecodePatchContext.addRcsColorHooks() {
     fill.call(color, Opcode.INVOKE_STATIC, 5, 6)
     val result = fill.implementation!!.instructions[color + 1]
     if (result.opcode != Opcode.MOVE_RESULT_WIDE ||
-        (result as? com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction)?.registerA != 3) {
+        (result as? OneRegisterInstruction)?.registerA != 3) {
         throw PatchException("Unexpected native SMS accent result")
     }
     fill.addInstructions(color + 2, """
         invoke-static {v3, v4, v5}, $RCS->bubbleColor(J$COMPOSER)J
         move-result-wide v3
+    """.trimIndent())
+    // Keep LocalIsSms intact for routing and the composer. Only branch around the green fill.
+    val sms = fill.refs("Ljava/lang/Boolean;->booleanValue()Z").single()
+    fill.call(sms, Opcode.INVOKE_VIRTUAL, 3)
+    val branch = fill.implementation!!.instructions[sms + 2]
+    if (branch.opcode != Opcode.IF_EQZ || (branch as? OneRegisterInstruction)?.registerA != 3 || sms >= color) {
+        throw PatchException("Unexpected native outgoing bubble branch")
+    }
+    fill.addInstructions(sms + 2, """
+        invoke-static {v3}, $RCS->useSmsAccent(Z)Z
+        move-result v3
     """.trimIndent())
 }

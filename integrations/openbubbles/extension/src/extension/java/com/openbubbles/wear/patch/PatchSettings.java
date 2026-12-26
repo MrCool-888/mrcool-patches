@@ -45,7 +45,18 @@ public final class PatchSettings {
         return hasPatch(context, RCS_CHATS_INSTALLED);
     }
 
-    /** Returns 0 for the native RCS green, or the selected outgoing bubble ARGB color. */
+    static final int FOLLOW_THEME = 1;
+    private static final String SHOW_MESSAGE_TYPE = "show_message_type";
+
+    static boolean showMessageType(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(SHOW_MESSAGE_TYPE, true);
+    }
+
+    static void setShowMessageType(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(SHOW_MESSAGE_TYPE, enabled).apply();
+    }
+
+    /** Zero keeps native green. FOLLOW_THEME uses the app palette. Other values are opaque ARGB. */
     static int rcsBubbleColor(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(RCS_BUBBLE_COLOR, 0);
     }

@@ -107,34 +107,52 @@ public final class PatchSettingsActivity extends Activity {
         }
         if (PatchSettings.hasRcsChatsPatch(this)) {
             TextView rcsTitle = new TextView(this);
-            rcsTitle.setText("Outgoing RCS bubble color");
+            rcsTitle.setText("RCS chat controls");
             rcsTitle.setTextSize(18);
             rcsTitle.setPadding(0, padding, 0, 0);
             content.addView(rcsTitle);
 
+            Switch type = new Switch(this);
+            type.setText("Show message type");
+            type.setTextSize(18);
+            type.setMinHeight(Math.round(56 * getResources().getDisplayMetrics().density));
+            type.setChecked(PatchSettings.showMessageType(this));
+            type.setOnCheckedChangeListener((button, enabled) -> PatchSettings.setShowMessageType(this, enabled));
+            content.addView(type);
+            TextView typeDetail = new TextView(this);
+            typeDetail.setText("Show RCS, iMessage, SMS, or MMS in the empty message bar.");
+            content.addView(typeDetail);
+
+            TextView colorTitle = new TextView(this);
+            colorTitle.setText("Outgoing bubble color");
+            colorTitle.setTextSize(16);
+            colorTitle.setPadding(0, padding, 0, 0);
+            content.addView(colorTitle);
             RadioGroup rcsColors = new RadioGroup(this);
             rcsColors.setOrientation(LinearLayout.VERTICAL);
-            rcsColors.setContentDescription("Choose the color for outgoing RCS message bubbles");
-            int[] colors = {0, 0xFF0A84FF, 0xFFAF52DE, 0xFF30B0C7};
-            String[] labels = {"Native green", "Blue", "Purple", "Teal"};
+            rcsColors.setContentDescription("Outgoing bubble color");
+            int[] colors = {0, 0xFF0A84FF, 0xFFAF52DE, 0xFF30B0C7, PatchSettings.FOLLOW_THEME};
+            String[] labels = {"Native green", "Blue", "Purple", "Teal", "Follow app theme"};
             int selected = PatchSettings.rcsBubbleColor(this);
             for (int i = 0; i < colors.length; i++) {
                 RadioButton option = new RadioButton(this);
                 option.setId(i + 1);
                 option.setText(labels[i]);
                 option.setTextSize(16);
-                android.graphics.drawable.GradientDrawable swatch = new android.graphics.drawable.GradientDrawable();
-                swatch.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                swatch.setSize(padding, padding);
-                swatch.setColor(colors[i] == 0 ? 0xFF43CC47 : colors[i]);
-                option.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, swatch, null);
+                if (colors[i] != PatchSettings.FOLLOW_THEME) {
+                    android.graphics.drawable.GradientDrawable swatch = new android.graphics.drawable.GradientDrawable();
+                    swatch.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    swatch.setSize(padding, padding);
+                    swatch.setColor(colors[i] == 0 ? 0xFF43CC47 : colors[i]);
+                    option.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, swatch, null);
+                }
                 option.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
                 option.setChecked(selected == colors[i]);
                 rcsColors.addView(option);
             }
             content.addView(rcsColors);
             TextView rcsDetail = new TextView(this);
-            rcsDetail.setText("Applies to outgoing RCS bubbles. Reopen the conversation to refresh its messages.");
+            rcsDetail.setText("Follow app theme uses the iMessage color for RCS, SMS, and MMS. Custom colors apply only to RCS. Reopen a chat to refresh it.");
             rcsDetail.setTextSize(14);
             content.addView(rcsDetail);
             rcsColors.setOnCheckedChangeListener((group, checkedId) -> {

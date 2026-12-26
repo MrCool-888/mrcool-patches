@@ -109,11 +109,12 @@ class PatchSettingsTest {
         controller.pause().stop().destroy()
     }
 
-    @Test fun rcsBubbleColorOptionsAppearOnlyWithPatchAndPersist() {
+    @Test fun rcsControlsAppearOnlyWithPatchAndPersist() {
         val packageManager = shadowOf(context.packageManager)
         packageManager.removeService(bridgeService)
         val unpatched = Robolectric.buildActivity(PatchSettingsActivity::class.java).setup()
         assertTrue(radioGroups(unpatched.get().findViewById(android.R.id.content)).isEmpty())
+        assertFalse(switches(unpatched.get().findViewById(android.R.id.content)).any { it.text == "Show message type" })
         assertEquals(0, PatchSettings.rcsBubbleColor(context))
         unpatched.pause().stop().destroy()
 
@@ -125,6 +126,11 @@ class PatchSettingsTest {
 
         val controller = Robolectric.buildActivity(PatchSettingsActivity::class.java).setup()
         val group = radioGroups(controller.get().findViewById(android.R.id.content)).single()
+        val show = switches(controller.get().findViewById(android.R.id.content)).single { it.text == "Show message type" }
+        assertTrue(show.isChecked)
+        show.performClick()
+        assertFalse(PatchSettings.showMessageType(context))
+        assertEquals("Follow app theme", (group.getChildAt(4) as RadioButton).text)
         assertEquals("Native green", (group.getChildAt(0) as RadioButton).text)
         assertEquals("Blue", (group.getChildAt(1) as RadioButton).text)
         assertEquals("Purple", (group.getChildAt(2) as RadioButton).text)
@@ -134,7 +140,10 @@ class PatchSettingsTest {
         assertEquals(0xFFAF52DE.toInt(), PatchSettings.rcsBubbleColor(context))
         controller.recreate()
         val restored = radioGroups(controller.get().findViewById(android.R.id.content)).single()
+        assertFalse(switches(controller.get().findViewById(android.R.id.content)).single { it.text == "Show message type" }.isChecked)
         assertEquals(3, restored.checkedRadioButtonId)
+        restored.check(5)
+        assertEquals(PatchSettings.FOLLOW_THEME, PatchSettings.rcsBubbleColor(context))
         restored.check(4)
         assertEquals(0xFF30B0C7.toInt(), PatchSettings.rcsBubbleColor(context))
 
