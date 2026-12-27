@@ -127,6 +127,17 @@ public final class PatchSettingsActivity extends Activity {
             typeDetail.setText("Show RCS, iMessage, SMS, or MMS in the empty message bar.");
             content.addView(typeDetail);
 
+            Switch recovery = new Switch(this);
+            recovery.setText("Recover RCS in background");
+            recovery.setTextSize(18);
+            recovery.setMinHeight(Math.round(56 * getResources().getDisplayMetrics().density));
+            recovery.setChecked(RcsRecovery.enabled(this));
+            recovery.setOnCheckedChangeListener((button, enabled) -> RcsRecovery.enable(this, enabled));
+            content.addView(recovery);
+            TextView recoveryDetail = new TextView(this);
+            recoveryDetail.setText("If Google Messages says it’s open elsewhere, wait 12 seconds and try to reconnect here. This can disconnect another app or browser. Limited to once every 30 minutes.");
+            content.addView(recoveryDetail);
+
             TextView colorTitle = new TextView(this);
             colorTitle.setText("Outgoing bubble color");
             colorTitle.setTextSize(16);

@@ -81,7 +81,38 @@ val rcsChatsPatch = bytecodePatch(
         }
         addRcsColorHooks()
         addRcsCallHooks()
+        addRcsRecovery()
     }
+}
+
+// Keep the original notification and its cancellation path. Only the positive
+// InUseElsewhere emission can schedule a retry, never an arbitrary Apple push.
+private fun BytecodePatchContext.addRcsRecovery() {
+    val notification = "Lcom/localob/messaging/app/notifications/GoogleMessagesNotification"
+    val signature = "($notification;Landroid/content/Context;)V"
+    val show = "$notification;->access\$show$signature"
+    val recovery = "Lcom/openbubbles/wear/patch/RcsRecovery;"
+    val state = "Lcom/localob/messaging/backend/gmessages/GoogleMessages\$State;"
+    val mapper = mutableClassDefBy("$notification\$follow\$\$inlined\$map\$1\$2;")
+        .methods.single { it.name == "emit" }
+    val cast = mapper.refs(state).single { mapper.implementation!!.instructions[it].opcode == Opcode.CHECK_CAST }
+    val reg = (mapper.implementation!!.instructions[cast] as OneRegisterInstruction).registerA
+    mapper.addInstructions(cast + 1, "invoke-static/range {v$reg .. v$reg}, $recovery->onState($state)V")
+    val collector = mutableClassDefBy("$notification\$follow\$3;").methods.single {
+        it.name == "emit" && it.parameterTypes.firstOrNull()?.toString() == "Z"
+    }
+    val index = collector.refs(show).single()
+    val call = collector.implementation!!.instructions[index] as? Instruction35c
+        ?: throw PatchException("Unexpected Google Messages warning call")
+    if (call.opcode != Opcode.INVOKE_STATIC || call.registerCount != 2)
+        throw PatchException("Unexpected Google Messages warning parameters")
+    val original = mutableClassDefBy(recovery).methods.single { it.name == "showOriginal" }
+    original.addInstructions(0, """
+        invoke-static/range {p0 .. p1}, $show
+        return-void
+    """.trimIndent())
+    collector.replaceInstruction(index, "invoke-static {v${call.registerC}, v${call.registerD}}, " +
+        "$recovery->onConflict$signature")
 }
 
 // Filter only the inbox's local sibling list. The original list also serves message routing.
