@@ -9,13 +9,14 @@ import com.localob.messaging.backend.gmessages.GoogleMessages;
 import com.localob.messaging.backend.rust.GmEnd;
 import java.util.function.Supplier;
 
-/** A bounded, opt-in retry of the host's existing "use here" action. */
+/** A single retry of the host's existing "use here" action for each conflict. */
 public final class RcsRecovery {
-    private static final String ENABLED = "enabled", LAST = "last_attempt";
-    static final long GRACE = 12_000, CHECK = 20_000, COOLDOWN = 30 * 60_000;
+    private static final String ENABLED = "enabled";
+    static final long GRACE = 12_000, CHECK = 20_000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final RcsRecovery process = new RcsRecovery();
     private GoogleMessages.State pending;
+    private GoogleMessages.State attempted;
     private boolean connected;
 
     // Observe the original state before the host maps Connecting and Connected
@@ -26,6 +27,10 @@ public final class RcsRecovery {
     }
 
     synchronized void transition(GoogleMessages.State state, Runnable clearWarning) {
+        if (!conflict(state)) {
+            pending = null;
+            attempted = null;
+        }
         boolean ready = state instanceof GoogleMessages.State.Connected;
         if (ready && !connected) clearWarning.run();
         connected = ready;
@@ -35,7 +40,7 @@ public final class RcsRecovery {
         return context.getSharedPreferences("ob_rcs_recovery", Context.MODE_PRIVATE);
     }
 
-    static boolean enabled(Context context) { return prefs(context).getBoolean(ENABLED, false); }
+    static boolean enabled(Context context) { return prefs(context).getBoolean(ENABLED, true); }
 
     static void enable(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(ENABLED, enabled).apply();
@@ -70,8 +75,8 @@ public final class RcsRecovery {
     // conflict. Never act on a different connection after sign-out or a manual retry.
     void schedule(Context app, Supplier<GoogleMessages.State> current, Runnable retry, Runnable warn) {
         GoogleMessages.State observed = current.get();
-        if (!conflict(observed) || pending == observed) return;
-        if (!enabled(app) || coolingDown(app)) {
+        if (!conflict(observed) || pending == observed || attempted == observed) return;
+        if (!enabled(app)) {
             warn.run();
             return;
         }
@@ -80,28 +85,22 @@ public final class RcsRecovery {
             if (pending != observed) return;
             pending = null;
             if (current.get() != observed) return;
-            if (!enabled(app) || coolingDown(app)) {
+            if (!enabled(app)) {
                 warn.run();
                 return;
             }
-            prefs(app).edit().putLong(LAST, android.os.SystemClock.elapsedRealtime()).apply();
+            attempted = observed;
             try {
                 retry.run();
             } catch (RuntimeException failed) {
                 if (current.get() == observed) warn.run();
                 return;
             }
-            // A fresh conflict goes through the normal collector immediately during
-            // cooldown. Also handle a no-op retry where the state never changed.
+            // Restore the host warning if the retry leaves this conflict unchanged.
             MAIN.postDelayed(() -> {
                 if (current.get() == observed) warn.run();
             }, CHECK);
         }, GRACE);
     }
 
-    private static boolean coolingDown(Context context) {
-        long last = prefs(context).getLong(LAST, 0L);
-        long elapsed = android.os.SystemClock.elapsedRealtime() - last;
-        return last > 0 && elapsed >= 0 && elapsed < COOLDOWN;
-    }
 }

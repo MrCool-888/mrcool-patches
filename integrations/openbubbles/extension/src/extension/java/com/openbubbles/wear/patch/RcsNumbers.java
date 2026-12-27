@@ -32,9 +32,13 @@ final class RcsNumbers {
         int selfIndex = -1;
         for (int i = 0; i < people.size(); i++) {
             String candidate = phone(people.get(i));
-            // Only collapse a pair into a DM if both addresses are phone numbers.
+            // An iMessage peer can be an Apple ID email. Reject unknown labels
+            // and malformed addresses rather than presenting them as contacts.
             if (candidate == null) {
-                if (people.size() == 2) return people;
+                if (people.size() == 2) {
+                    String email = BridgeOps.normalizeAddress(people.get(i));
+                    if (email == null || !email.contains("@")) return people;
+                }
                 continue;
             }
             if (key(candidate).equals(selfKey)) {

@@ -12,6 +12,7 @@ import com.localob.messaging.app.messaging.composer.MessageComposerState;
 import com.localob.messaging.app.theme.MessagingThemeKt;
 import com.localob.messaging.backend.db.GoogleChat;
 import com.localob.messaging.backend.db.GoogleMessage;
+import com.localob.messaging.backend.domain.BackendService;
 import com.localob.messaging.backend.domain.Chat;
 import com.localob.messaging.backend.domain.DerivedStateFlow;
 import com.localob.messaging.backend.domain.Message;
@@ -34,6 +35,8 @@ public final class RcsChats {
     private static final ProvidableCompositionLocal<ContactPickerState> PICKER =
             CompositionLocalKt.staticCompositionLocalOf(() -> null);
     private static final WeakHashMap<Chat, WeakReference<StateFlow<List<String>>>> flows =
+            new WeakHashMap<>();
+    private static final WeakHashMap<Chat, WeakReference<StateFlow<List<String>>>> handleFlows =
             new WeakHashMap<>();
     private static volatile Context application;
     private static volatile String deviceNumber;
@@ -171,6 +174,51 @@ public final class RcsChats {
         return RcsNumbers.visible(participants, ImportedPairs.self(chat, participants));
     }
 
+    // The outgoing route determines transport and call actions. It cannot determine
+    // whether a local number is still present in an imported iMessage roster.
+    static List<String> displayPeople(Chat chat, List<String> people) {
+        if (people == null || people.size() < 2) return people;
+        Chat member = chat instanceof MergedChat ? MorpheRcsRoute.displayMember((MergedChat) chat) : chat;
+        if (member instanceof GoogleChat) {
+            List<String> google = visible((GoogleChat) member, people);
+            if (google != people) return google;
+        }
+        if (!member.isIMessage() && !(chat instanceof MergedChat &&
+                Boolean.TRUE.equals(chat.getOutgoingIsIMessageFlow().getValue()))) return people;
+
+        String using = member instanceof com.localob.messaging.backend.db.Chat
+                ? ((com.localob.messaging.backend.db.Chat) member).getUsingHandle() : null;
+        List<String> local = java.util.Collections.emptyList();
+        BackendService backend = BridgeOps.backend();
+        if (backend != null) local = backend.getMyHandles().getValue();
+        String manual = application == null ? null : PatchSettings.rcsNumber(application);
+        List<String> filtered = applePeople(people, using, local, manual);
+        if (filtered != people) return filtered;
+
+        if (manual != null) return people;
+        String linked = LinkedLine.confirmed();
+        List<String> visible = RcsNumbers.visible(people, linked != null ? linked : deviceNumber);
+        if (visible != people || people.size() != 2) return visible;
+        return RcsNumbers.visible(people, ImportedPairs.convertedSelf(people));
+    }
+
+    static List<String> applePeople(List<String> people, String using, List<String> local, String manual) {
+        // Prefer the account's sending line. A manual RCS number can differ from
+        // the Apple ID, especially for threads that used to be Google Messages DMs.
+        List<String> result = RcsNumbers.visible(people, using);
+        if (result != people) return result;
+        result = RcsNumbers.visible(people, manual);
+        if (result != people || local == null) return result;
+        String match = null;
+        for (String handle : local) {
+            String phone = RcsNumbers.phone(handle);
+            if (phone == null || RcsNumbers.visible(people, phone) == people) continue;
+            if (match != null && !RcsNumbers.key(match).equals(RcsNumbers.key(phone))) return people;
+            match = phone;
+        }
+        return RcsNumbers.visible(people, match);
+    }
+
     public static String peer(Chat chat) {
         GoogleChat google = googleRoute(chat);
         if (google == null) return null;
@@ -180,25 +228,42 @@ public final class RcsChats {
 
     public static boolean isGroup(Chat chat) {
         if (!chat.isGroup()) return false;
-        GoogleChat linked = linkedChat(chat);
-        return linked == null || visible(linked, chat.getParticipantsFlow().getValue()).size() != 1;
+        return displayPeople(chat, chat.getParticipantsFlow().getValue()).size() != 1;
     }
 
     public static StateFlow<List<String>> handles(Chat chat) {
-        return linkedChat(chat) != null ? participants(chat) : chat.getHandlesFlow();
+        return displayFlow(chat, true);
     }
 
     public static StateFlow<List<String>> participants(Chat chat) {
-        if (linkedChat(chat) == null) return chat.getParticipantsFlow();
+        return displayFlow(chat, false);
+    }
+
+    private static List<String> displayValues(Chat chat, List<String> people, List<String> handles) {
+        List<String> visible = displayPeople(chat, people);
+        // A native DM may expose several aliases for contact lookup. Preserve them
+        // unless the display roster actually lost a self entry.
+        return handles != null && visible == people && linkedChat(chat) == null ? handles : visible;
+    }
+
+    private static StateFlow<List<String>> displayFlow(Chat chat, boolean forHandles) {
         synchronized (flows) {
-            WeakReference<StateFlow<List<String>>> entry = flows.get(chat);
+            WeakHashMap<Chat, WeakReference<StateFlow<List<String>>>> cache = forHandles ? handleFlows : flows;
+            WeakReference<StateFlow<List<String>>> entry = cache.get(chat);
             StateFlow<List<String>> flow = entry == null ? null : entry.get();
             if (flow == null) {
                 StateFlow<List<String>> source = chat.getParticipantsFlow();
-                flow = new DerivedStateFlow<>(() -> visible(linkedChat(chat), source.getValue()),
-                        FlowKt.combine(source, ImportedPairs.resolved,
-                                (list, ignored, continuation) -> visible(linkedChat(chat), list)));
-                flows.put(chat, new WeakReference<>(flow));
+                if (forHandles) {
+                    StateFlow<List<String>> handles = chat.getHandlesFlow();
+                    flow = new DerivedStateFlow<>(() -> displayValues(chat, source.getValue(), handles.getValue()),
+                            FlowKt.combine(source, handles, ImportedPairs.resolved,
+                                    (list, aliases, ignored, continuation) -> displayValues(chat, list, aliases)));
+                } else {
+                    flow = new DerivedStateFlow<>(() -> displayPeople(chat, source.getValue()),
+                            FlowKt.combine(source, ImportedPairs.resolved,
+                                    (list, ignored, continuation) -> displayPeople(chat, list)));
+                }
+                cache.put(chat, new WeakReference<>(flow));
             }
             return flow;
         }

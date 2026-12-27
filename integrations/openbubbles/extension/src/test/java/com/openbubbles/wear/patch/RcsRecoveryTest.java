@@ -55,7 +55,9 @@ public class RcsRecoveryTest {
         recovery.transition(new State.Connected(10), () -> fail("Repeated progress is not a reconnect"));
     }
 
-    @Test public void defaultUsesNativeWarningAndNeverTakesOver() {
+    @Test public void enabledByDefaultAndExplicitOffUsesNativeWarning() {
+        assertTrue(RcsRecovery.enabled(app));
+        RcsRecovery.prefs(app).edit().putBoolean("enabled", false).apply();
         assertFalse(RcsRecovery.enabled(app));
         conflict();
         assertEquals(1, warnings);
@@ -74,15 +76,28 @@ public class RcsRecoveryTest {
         state = new State.Connected(null);
         advance(RcsRecovery.CHECK);
         assertEquals(0, warnings);
-        recovery = new RcsRecovery();
         state = new State.Ended(GmEnd.InUseElsewhere.INSTANCE);
         conflict();
+        advance(RcsRecovery.GRACE);
+        assertEquals(2, retries);
+        // A repeated notification carrying the same unresolved conflict cannot retry it.
+        conflict();
+        advance(RcsRecovery.GRACE + RcsRecovery.CHECK);
+        assertEquals(2, retries);
         assertEquals(1, warnings);
-        advance(60_000);
-        assertEquals(1, retries);
-        advance(RcsRecovery.COOLDOWN);
+    }
+
+    @Test public void distinctConflictIsEligibleImmediatelyAfterPreviousAttemptByDefault() {
+        assertTrue(RcsRecovery.enabled(app));
+        state = new State.Ended(GmEnd.InUseElsewhere.INSTANCE);
         conflict();
         advance(RcsRecovery.GRACE);
+        assertEquals(1, retries);
+        state = new State.Ended(GmEnd.InUseElsewhere.INSTANCE);
+        conflict();
+        advance(RcsRecovery.GRACE - 1);
+        assertEquals(1, retries);
+        advance(1);
         assertEquals(2, retries);
     }
 

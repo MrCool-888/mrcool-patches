@@ -65,6 +65,13 @@ public final class ImportedPairs {
         return key == null ? null : resolved.getValue().get(key);
     }
 
+    // An iMessage copy has a different GUID. Reuse evidence only for the
+    // identical full pair, never for one matching number or a name.
+    static String convertedSelf(List<String> people) {
+        String key = pairKey(":imessage", people);
+        return key == null ? null : resolved.getValue().get(key);
+    }
+
     static String pairKey(String id, List<String> people) {
         if (id == null || id.isEmpty() || people.size() != 2) return null;
         String a = RcsNumbers.phone(people.get(0)), b = RcsNumbers.phone(people.get(1));
@@ -79,6 +86,7 @@ public final class ImportedPairs {
         private final Map<String, String> direct = new HashMap<>(), candidates = new HashMap<>();
         private final Map<String, Set<String>> peers = new HashMap<>();
         private final Set<String> senders = new HashSet<>();
+        private final Map<String, String> convertedKeys = new HashMap<>();
 
         void add(String id, List<String> people, Boolean group, String... incoming) {
             String pair = pairKey(id, people);
@@ -97,9 +105,21 @@ public final class ImportedPairs {
             }
             if (sender == null) return;
             String self = sender.equals(a) ? b : a;
+            convertedKeys.put(pair, pairKey(":imessage", people));
             if (Boolean.FALSE.equals(group)) direct.put(pair, self);
             else candidates.put(pair, self);
             peers.computeIfAbsent(self, ignored -> new HashSet<>()).add(sender);
+        }
+
+        Map<String, String> withConvertedPairs() {
+            Map<String, String> result = resolve();
+            Map<String, String> aliases = new HashMap<>();
+            for (Map.Entry<String, String> row : result.entrySet()) {
+                aliases.merge(convertedKeys.get(row.getKey()), row.getValue(), (a, b) -> a.equals(b) ? a : "");
+            }
+            aliases.values().removeIf(String::isEmpty);
+            result.putAll(aliases);
+            return result;
         }
 
         Map<String, String> resolve() {
@@ -143,9 +163,10 @@ public final class ImportedPairs {
                             query.property(GoogleMessage_.sender).distinct().findStrings());
                 }
             }
-            Map<String, String> next = evidence.resolve();
+            Map<String, String> next = evidence.withConvertedPairs();
             if (store == Database.INSTANCE.getStore() && !next.equals(resolved.getValue())) {
                 resolved.setValue(Collections.unmodifiableMap(next));
+                RcsInbox.invalidate();
                 InboxArchive.refresh();
             }
         } catch (RuntimeException unavailable) { /* Retry when the linked inbox changes. */ }

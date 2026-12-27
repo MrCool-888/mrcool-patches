@@ -15,8 +15,11 @@ final class LinkedLine {
     private static String number;
     private LinkedLine() {}
 
-    private static synchronized void invalidate() {
-        loaded = false;
+    private static void invalidate() {
+        synchronized (LinkedLine.class) { loaded = false; }
+        // The iMessage roster index also uses the linked line. Do not acquire
+        // the inbox lock while holding the line lock.
+        RcsInbox.invalidate();
         ImportedPairs.schedule();
     }
 

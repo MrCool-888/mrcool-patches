@@ -42,6 +42,7 @@ public final class RcsInbox {
         List<String> addresses = chat.getAddresses();
         // The host drops null handle addresses. Never compare a partial roster.
         if (addresses.size() != chat.getHandles().size()) return;
+        addresses = RcsChats.displayPeople(chat, addresses);
         Set<String> key = people(addresses);
         if (key != null) {
             index.add(key);

@@ -135,7 +135,7 @@ public final class PatchSettingsActivity extends Activity {
             recovery.setOnCheckedChangeListener((button, enabled) -> RcsRecovery.enable(this, enabled));
             content.addView(recovery);
             TextView recoveryDetail = new TextView(this);
-            recoveryDetail.setText("If Google Messages says it’s open elsewhere, wait 12 seconds and try to reconnect here. This can disconnect another app or browser. Limited to once every 30 minutes.");
+            recoveryDetail.setText("If Google Messages says it’s open elsewhere, wait 12 seconds and try to reconnect here once for that conflict. This can disconnect another app or browser.");
             content.addView(recoveryDetail);
 
             TextView colorTitle = new TextView(this);

@@ -325,6 +325,55 @@ public class BridgeOpsTest {
         assertEquals("x", BridgeOps.bounded("x😀", 2));
     }
 
+    @Test public void iMessageSelfFilteringKeepsPeersAndRealGroups() {
+        String me = "+12025550100", peer = "+12025550101", email = "alex@example.org";
+        List<String> pair = List.of(peer, "(202) 555-0100");
+        assertEquals(List.of(peer), RcsChats.applePeople(pair, "tel:" + me, List.of(), null));
+        assertEquals(List.of(peer), RcsChats.applePeople(pair, null, List.of(me, "me@example.org"), null));
+        assertEquals(List.of(email), RcsChats.applePeople(List.of(me, email), null, List.of(), me));
+        assertEquals(List.of(peer, email), RcsChats.applePeople(List.of(peer, me, email), me, List.of(), null));
+        assertSame(pair, RcsChats.applePeople(pair, null, List.of(peer, me), null));
+        assertSame(pair, RcsChats.applePeople(pair, null, List.of("me@example.org"), null));
+        assertEquals(List.of(peer, "(202) 555-0100"), pair);
+    }
+
+    @Test public void convertedIMessageUsesImportedPeerInHeaderDetailsAndWearMetadata() throws Exception {
+        String me = "+12025550100", peer = "+12025550101";
+        var evidence = new ImportedPairs.Evidence();
+        evidence.add("imported", List.of(me, peer), false, peer);
+        var old = ImportedPairs.resolved.getValue();
+        try {
+            ImportedPairs.resolved.setValue(evidence.withConvertedPairs());
+            var raw = flow(List.of(peer, "tel:(202) 555-0100"));
+            Chat chat = proxy(Chat.class, (self, method, args) -> {
+                switch (method.getName()) {
+                    case "hashCode": return System.identityHashCode(self);
+                    case "equals": return self == args[0];
+                    case "getGuid": return "iMessage;+;converted";
+                    case "isGroup": case "isIMessage": return true;
+                    case "getHandlesFlow": case "getParticipantsFlow": return raw;
+                    case "getHasUnreadFlow": return flow(true);
+                    case "getLastActivityFlow": case "getLastMessageFlow": return flow(null);
+                    default: throw new AssertionError(method.getName());
+                }
+            });
+            assertFalse(RcsChats.isGroup(chat));
+            assertEquals(List.of(peer), RcsChats.participants(chat).getValue());
+            assertEquals(List.of(peer), RcsChats.handles(chat).getValue());
+            JSONObject row = BridgeOps.threadMetadata(chat);
+            assertFalse(row.getBoolean("isGroup"));
+            assertEquals(peer, row.getString("address"));
+            assertEquals(1, row.getJSONArray("participants").length());
+            assertEquals(2, raw.getValue().size());
+            assertNull(ImportedPairs.convertedSelf(List.of(me, "+12025550102")));
+            evidence.add("opposite", List.of(me, peer), false, me);
+            ImportedPairs.resolved.setValue(evidence.withConvertedPairs());
+            assertNull(ImportedPairs.convertedSelf(List.of(peer, me)));
+        } finally {
+            ImportedPairs.resolved.setValue(old);
+        }
+    }
+
     @Test public void threadMetadataKeepsBackendUnreadAndActivity() throws Exception {
         Chat chat = proxy(Chat.class, (self, method, args) -> {
             switch (method.getName()) {

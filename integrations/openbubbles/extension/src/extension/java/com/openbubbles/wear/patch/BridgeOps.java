@@ -1006,10 +1006,13 @@ final class BridgeOps {
         if (chat.isIMessage()) out.put("transport", "iMessage");
         String address = null;
         JSONArray participants = new JSONArray();
+        boolean correctedDirect = false;
         try {
-            List<com.localob.messaging.backend.db.Handle> handles = chat.getHandles();
-            for (com.localob.messaging.backend.db.Handle handle : handles) {
-                String value = handle.getAddress();
+            List<String> original = chat.getAddresses();
+            List<String> people = original.size() == chat.getHandles().size()
+                    ? RcsChats.displayPeople(chat, original) : original;
+            correctedDirect = people != original && people.size() == 1;
+            for (String value : people) {
                 if (blank(value)) continue;
                 if (participants.length() < MAX_PARTICIPANTS) participants.put(bounded(value, 254));
                 if (address == null) address = normalizeAddress(value);
@@ -1017,12 +1020,12 @@ final class BridgeOps {
         } catch (Throwable t) {
             Log.w(TAG, "Unable to read participants for " + chat.getGuid(), t);
         }
-        boolean group = participants.length() > 1 || chat.isGroup();
-        String title = firstNonBlank(chat.getDisplayName(), chat.getTitle(),
+        boolean group = !correctedDirect && (participants.length() > 1 || chat.isGroup());
+        String title = correctedDirect ? address : firstNonBlank(chat.getDisplayName(), chat.getTitle(),
                 group ? null : address, chat.getChatIdentifier(), chat.getGuid());
         out.put("title", bounded(title, 160));
         out.put("isGroup", group);
-        try { putAvatarSource(out, chat.getCustomAvatarPath()); } catch (Throwable ignored) { }
+        if (!correctedDirect) try { putAvatarSource(out, chat.getCustomAvatarPath()); } catch (Throwable ignored) { }
         if (!group && address != null) out.put("address", address);
         out.put("participants", participants);
         putGroupAvatarMembers(out, chat);
@@ -1161,17 +1164,20 @@ final class BridgeOps {
     static JSONObject threadMetadata(Chat chat) throws Exception {
         JSONObject out = new JSONObject();
         out.put("id", chat.getGuid());
-        out.put("title", bounded(firstNonBlank(chat.getDisplayNameFlow().getValue(), chat.getGuid()), 160));
-        out.put("isGroup", chat.isGroup());
-        try { putAvatarSource(out, chat.getGroupPhotoFlow().getValue()); } catch (Throwable ignored) { }
+        List<String> original = chat.getHandlesFlow().getValue();
+        List<String> handles = chat.isGroup() ? RcsChats.displayPeople(chat, original) : original;
+        boolean correctedDirect = handles != original && handles.size() == 1;
+        boolean group = !correctedDirect && chat.isGroup();
+        out.put("title", correctedDirect ? "" : bounded(firstNonBlank(chat.getDisplayNameFlow().getValue(), chat.getGuid()), 160));
+        out.put("isGroup", group);
+        if (!correctedDirect) try { putAvatarSource(out, chat.getGroupPhotoFlow().getValue()); } catch (Throwable ignored) { }
         out.put("unread", Boolean.TRUE.equals(chat.getHasUnreadFlow().getValue()));
         JSONArray participants = new JSONArray();
-        List<String> handles = chat.getHandlesFlow().getValue();
         if (handles != null) {
             for (String handle : handles) {
                 if (!blank(handle) && participants.length() < MAX_PARTICIPANTS) participants.put(bounded(handle, 254));
             }
-            if (!chat.isGroup() && handles.size() == 1) out.put("address", normalizeAddress(handles.get(0)));
+            if (!group && handles.size() == 1) out.put("address", normalizeAddress(handles.get(0)));
         }
         out.put("participants", participants);
         putGroupAvatarMembers(out, chat);

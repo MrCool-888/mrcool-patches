@@ -186,21 +186,25 @@ private fun MutableMethod.call(index: Int, opcode: Opcode, vararg registers: Int
 // route as the native composer. Never call threadForNextMessage, which can create a chat.
 private fun BytecodePatchContext.linkRcsThread() {
     val route = classDefBy(MERGED).methods.single { it.name == "access\$outbound" }
-    val thread = classDefBy(OUTBOUND).methods.single { it.name == "getThread" }
-    val adapter = mutableClassDefBy(ADAPTER).methods.single { it.name == "thread" }
-    val original = adapter.implementation!!.instructions.singleOrNull()
-    if (route.parameterTypes != listOf(MERGED) || route.returnType != OUTBOUND ||
-        thread.parameterTypes.isNotEmpty() || thread.returnType != CHAT ||
-        adapter.parameterTypes != listOf(MERGED) || adapter.returnType != CHAT ||
-        adapter.implementation!!.registerCount != 1 || original?.opcode != Opcode.RETURN_OBJECT) {
-        throw PatchException("Unexpected merged chat route")
+    // getThread is nullable during a service switch. getAt is the host's
+    // existing member for presentation and must never drive the send route.
+    for ((method, getter) in listOf("thread" to "getThread", "displayMember" to "getAt")) {
+        val thread = classDefBy(OUTBOUND).methods.single { it.name == getter }
+        val adapter = mutableClassDefBy(ADAPTER).methods.single { it.name == method }
+        val original = adapter.implementation!!.instructions.singleOrNull()
+        if (route.parameterTypes != listOf(MERGED) || route.returnType != OUTBOUND ||
+            thread.parameterTypes.isNotEmpty() || thread.returnType != CHAT ||
+            adapter.parameterTypes != listOf(MERGED) || adapter.returnType != CHAT ||
+            adapter.implementation!!.registerCount != 1 || original?.opcode != Opcode.RETURN_OBJECT) {
+            throw PatchException("Unexpected merged chat route")
+        }
+        adapter.addInstructions(0, """
+            invoke-static {v0}, $route
+            move-result-object v0
+            invoke-virtual {v0}, $thread
+            move-result-object v0
+        """.trimIndent())
     }
-    adapter.addInstructions(0, """
-        invoke-static {v0}, $route
-        move-result-object v0
-        invoke-virtual {v0}, $thread
-        move-result-object v0
-    """.trimIndent())
 }
 
 private fun BytecodePatchContext.addTransportPlaceholder() {
