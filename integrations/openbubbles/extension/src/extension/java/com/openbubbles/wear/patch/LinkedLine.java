@@ -15,7 +15,10 @@ final class LinkedLine {
     private static String number;
     private LinkedLine() {}
 
-    private static synchronized void invalidate() { loaded = false; }
+    private static synchronized void invalidate() {
+        loaded = false;
+        ImportedPairs.schedule();
+    }
 
     static synchronized String confirmed() {
         try {
@@ -24,6 +27,7 @@ final class LinkedLine {
                 if (changes != null) changes.cancel();
                 changes = store.subscribe(GoogleChat.class).onlyChanges().observer(ignored -> invalidate());
                 owner = store;
+                ImportedPairs.schedule();
                 loaded = false;
             }
             if (!loaded) {

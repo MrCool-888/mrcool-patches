@@ -38,6 +38,18 @@ class BridgeStoreTest {
         assertEquals(id, restored.snapshot().single().id)
     }
 
+    @Test fun correctedDirectDoesNotResurrectTheOldGroupTitle() {
+        val store = BridgeStore(context)
+        val id = "chat_gmessages-chat-123"
+        store.update(WireThread(id = id, title = "Alex & Me", isGroup = true))
+        val number = "+12025550100"
+        val current = store.upsertIncoming(WireThread(id = id, title = number, address = number,
+            participants = listOf(number), isGroup = false, transport = "RCS"))
+        assertFalse(current.isGroup)
+        assertEquals(number, current.title)
+        assertEquals(listOf(number), current.participants)
+    }
+
     @Test fun backendRefreshKeepsHumanTitleUntilBackendReportsARename() {
         val store = BridgeStore(context)
         val id = "chat_iMessage;+;family"

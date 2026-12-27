@@ -65,7 +65,9 @@ class BridgeStore(context: Context) {
                 ?.let { threads[it] }
             val oldMessages = mergeMessages(legacy?.messages.orEmpty(), existing?.messages.orEmpty())
             val address = if (incoming.isGroup) null else incoming.address ?: existing?.address ?: legacy?.address
-            val previousTitle = listOfNotNull(existing?.title, legacy?.title)
+            val previousTitle = listOfNotNull(existing, legacy)
+                .filter { it.isGroup == incoming.isGroup }
+                .map { it.title }
                 .firstOrNull { Protocol.isMeaningfulConversationTitle(it, incoming.id, address) }
             val oldest = incoming.messages.minOfOrNull { it.timestamp }
             val retained = if (incoming.directHistory) oldMessages.filter { message ->

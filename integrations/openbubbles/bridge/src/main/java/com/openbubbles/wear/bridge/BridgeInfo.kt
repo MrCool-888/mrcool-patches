@@ -6,7 +6,7 @@ import android.os.Build
 import android.os.PowerManager
 
 object BridgeInfo {
-    const val BRIDGE_VERSION = "3.3.0-dev.3"
+    const val BRIDGE_VERSION = "3.3.0-dev.4"
     fun isOpenBubblesPackage(name: String?): Boolean = name == "com.openbubbles.messaging"
     fun isPhoneLocked(context: Context): Boolean = runCatching {
         context.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == true

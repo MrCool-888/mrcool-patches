@@ -44,6 +44,7 @@ public final class RcsChats {
         if (application != null) return;
         application = context.getApplicationContext();
         InboxArchive.load(application);
+        ContactAliases.start(application);
         // No new permissions. Some linked phones have no SIM or do not expose their number.
         new Thread(() -> {
             deviceNumber = readDeviceNumber(application);
@@ -56,6 +57,11 @@ public final class RcsChats {
         try {
             int id = SubscriptionManager.getDefaultSmsSubscriptionId();
             if (SubscriptionManager.isValidSubscriptionId(id)) {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    String number = RcsNumbers.phone(context.getSystemService(SubscriptionManager.class)
+                            .getPhoneNumber(id));
+                    if (number != null) return number;
+                }
                 return RcsNumbers.phone(context.getSystemService(TelephonyManager.class)
                         .createForSubscriptionId(id).getLine1Number());
             }
@@ -158,8 +164,11 @@ public final class RcsChats {
                 }
             }
         }
-        if (self == null) self = LinkedLine.confirmed();
-        return RcsNumbers.visible(participants, self != null ? self : deviceNumber);
+        if (self != null) return RcsNumbers.visible(participants, self);
+        self = LinkedLine.confirmed();
+        List<String> result = RcsNumbers.visible(participants, self != null ? self : deviceNumber);
+        if (result != participants) return result;
+        return RcsNumbers.visible(participants, ImportedPairs.self(chat, participants));
     }
 
     public static String peer(Chat chat) {
@@ -187,7 +196,8 @@ public final class RcsChats {
             if (flow == null) {
                 StateFlow<List<String>> source = chat.getParticipantsFlow();
                 flow = new DerivedStateFlow<>(() -> visible(linkedChat(chat), source.getValue()),
-                        FlowKt.map(source, (list, continuation) -> visible(linkedChat(chat), list)));
+                        FlowKt.combine(source, ImportedPairs.resolved,
+                                (list, ignored, continuation) -> visible(linkedChat(chat), list)));
                 flows.put(chat, new WeakReference<>(flow));
             }
             return flow;

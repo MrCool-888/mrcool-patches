@@ -10,6 +10,7 @@ import io.objectbox.reactive.DataSubscription;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Inbox visibility only. Never change stored members, send routes or message history. */
@@ -18,11 +19,19 @@ public final class RcsInbox {
 
     // Match the complete backend roster, before either UI truncates it for display.
     static Set<String> people(List<String> addresses) {
+        return people(addresses, java.util.Collections.emptyMap());
+    }
+
+    static Set<String> people(List<String> addresses, Map<String, Long> aliases) {
         Set<String> keys = new HashSet<>();
         for (String raw : addresses) {
-            String number = RcsNumbers.phone(raw);
-            if (number == null) return null;
-            keys.add(RcsNumbers.key(number));
+            String key = ContactAliases.address(raw);
+            if (key == null) return null;
+            Long id = aliases.get(key);
+            // Shared addresses have id zero. Never reduce the size of a group by
+            // merging two members saved under one contact.
+            if (id != null && id > 0) key = "contact:" + id;
+            if (!keys.add(key)) return null;
         }
         return keys.isEmpty() ? null : keys;
     }
@@ -34,20 +43,28 @@ public final class RcsInbox {
         // The host drops null handle addresses. Never compare a partial roster.
         if (addresses.size() != chat.getHandles().size()) return;
         Set<String> key = people(addresses);
-        if (key != null) index.add(key);
+        if (key != null) {
+            index.add(key);
+            Set<String> contacts = people(addresses, ContactAliases.snapshot());
+            if (contacts != null) index.add(contacts);
+        }
     }
 
     static boolean duplicate(GoogleChat chat, Set<Set<String>> index) {
         if (!chat.isRcs() || index.isEmpty()) return false;
-        Set<String> key = people(RcsChats.visible(chat, chat.getAddresses()));
-        return key != null && index.contains(key);
+        List<String> addresses = RcsChats.visible(chat, chat.getAddresses());
+        Set<String> key = people(addresses);
+        if (key == null) return false;
+        if (index.contains(key)) return true;
+        Set<String> contacts = people(addresses, ContactAliases.snapshot());
+        return contacts != null && index.contains(contacts);
     }
 
     private static BoxStore owner;
     private static DataSubscription chats, handles;
     private static Set<Set<String>> cached;
 
-    private static synchronized void invalidate() { cached = null; }
+    static synchronized void invalidate() { cached = null; }
 
     // CanonicalChatFilter runs once per candidate, including across page boundaries.
     private static synchronized Set<Set<String>> phoneIndex() {

@@ -54,6 +54,53 @@ public class BridgeOpsTest {
         assertNull(RcsInbox.people(List.of()));
     }
 
+    @Test public void uniqueContactAliasesMatchWithoutCollapsingGroupsOrSharedNumbers() {
+        var map = new java.util.HashMap<String, Long>();
+        ContactAliases.add(map, "alex@example.org", 1L);
+        ContactAliases.add(map, "2025550100", 1L);
+        ContactAliases.add(map, "+12025550101", 1L);
+        ContactAliases.add(map, "2025550102", 2L);
+        var group = RcsInbox.people(List.of("mailto:Alex@example.org", "2025550102"), map);
+        assertNotNull(group);
+        assertEquals(group, RcsInbox.people(List.of("+12025550102", "tel:2025550100"), map));
+        assertNotEquals(group, RcsInbox.people(List.of("2025550100"), map));
+        assertNull(RcsInbox.people(List.of("2025550100", "2025550101"), map));
+        assertNull(RcsInbox.people(List.of("2025550100", "+12025550100"), map));
+        ContactAliases.add(map, "2025550100", 3L);
+        ContactAliases.add(map, "2025550100", 1L);
+        assertNotEquals(group, RcsInbox.people(List.of("2025550102", "2025550100"), map));
+    }
+
+    @Test public void importedDirectRequiresOneKnownIncomingPeerAndAnUnchangedPair() {
+        var pairs = new ImportedPairs.Evidence();
+        var people = List.of("+12025550100", "2025550101");
+        pairs.add("a", people, false, "2025550100", "tel:+12025550100");
+        pairs.add("b", people, true, "2025550100");
+        pairs.add("c", people, false, "2025550100", "2025550101");
+        pairs.add("d", people, false, "2025550102");
+        pairs.add("e", people, false);
+        assertEquals(java.util.Map.of(ImportedPairs.pairKey("a", List.of("2025550101", "2025550100")),
+                "2025550101"), pairs.resolve());
+        assertFalse(pairs.resolve().containsKey(ImportedPairs.pairKey("a", List.of("2025550102", "2025550100"))));
+    }
+
+    @Test public void legacyImportsRequireDifferentSendersAndRejectConflictingLines() {
+        var pairs = new ImportedPairs.Evidence();
+        for (int i = 0; i < 3; i++) {
+            String sender = "202555010" + i;
+            var people = List.of(sender, "2025550109");
+            assertTrue(pairs.resolve().isEmpty());
+            pairs.add("p" + i, people, null, sender);
+        }
+        pairs.add("group", List.of("2025550104", "2025550109"), true, "2025550104");
+        assertEquals(3, pairs.resolve().size());
+        for (int i = 0; i < 3; i++) {
+            String sender = "202555010" + i;
+            pairs.add("q" + i, List.of("2025550108", sender), null, sender);
+        }
+        assertTrue(pairs.resolve().isEmpty());
+    }
+
     private static final String GUID = "iMessage;+;group-id";
 
     @SuppressWarnings("unchecked")

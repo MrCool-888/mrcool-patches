@@ -51,6 +51,14 @@ val rcsChatsPatch = bytecodePatch(
         val app = mutableClassDefBy("Lcom/localob/messaging/app/LocalObApplication;")
         val startup = app.methods.single { it.name == "onCreate" && it.parameterTypes.isEmpty() }
         startup.addInstructions(1, "invoke-static/range {p0 .. p0}, $RCS->initialize(Landroid/content/Context;)V")
+        val sync = mutableClassDefBy("Lcom/localob/messaging/backend/gmessages/GoogleSync;")
+        val conversation = "Lcom/localob/messaging/backend/rust/GmConversation;"
+        val describeLinked = sync.methods.single {
+            it.name == "describe" && it.parameterTypes.map { type -> type.toString() } ==
+                listOf("Lcom/localob/messaging/backend/db/GoogleChat;", conversation)
+        }
+        describeLinked.addInstructions(0, "invoke-static/range {p2 .. p2}, " +
+            "Lcom/openbubbles/wear/patch/ImportedPairs;->observe($conversation)V")
         linkRcsThread()
         addTransportPlaceholder()
         addRcsIdentityHooks()

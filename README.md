@@ -156,6 +156,8 @@ One patch covers the inbox, open conversations, chat details and composer. In **
 
 Direct RCS conversations show one contact in the header and details. RCS groups hide your own line from the title, avatar and member list when it can be identified. These display changes leave the original chat and recipients intact.
 
+For imported RCS pairs without a self marker, the patch remembers whether Google reported a DM or a group during sync. A DM with one identifiable incoming sender shows that sender. For older pairs without this information, automatic detection requires one common non-sender across at least three distinct senders. If a pair remains ambiguous, use **Your RCS number** above.
+
 In an RCS group, tap the **video camera** in the chat header to start a Google Meet meeting. If Meet opens its home screen, choose **New**. Copy the meeting link and return to the chat. Paste it and tap **Add to draft** to invite everyone in the conversation. Review and send the message yourself. No contacts are automatically dialed. The group header omits the phone button.
 
 In an RCS DM or a group member’s call menu, **Google Phone** opens the contact’s number in Google Phone or falls back to the system dialer. **Google Meet** passes the number to Meet when supported. Otherwise, select the contact in Meet. iMessage keeps its FaceTime actions.
@@ -175,7 +177,7 @@ The signed single phone APK updates our existing patched installation in place u
 
 #### Wear companion bridge
 
-With OpenBubbles Wear 3.3.0-dev.3 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. An active iMessage conversation hides the RCS row with the same full set of phone numbers. Archived conversations disappear from the watch after OpenBubbles refreshes its linked inbox. Both histories stay intact. The phone delivers messages through the selected OpenBubbles conversation.
+With OpenBubbles Wear 3.3.0-dev.4 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. An active iMessage conversation hides the RCS row when the complete participant lists match. With existing Contacts permission, the phone also matches phone numbers and email addresses uniquely linked to the same Android contact. Shared addresses and display names are never used to guess contact links. Archived conversations disappear from the watch after OpenBubbles refreshes its linked inbox. Both histories stay intact. The phone delivers messages through the selected OpenBubbles conversation.
 
 The Wear companion bridge sends watch notifications while the phone is locked and synchronizes dismissal of matching phone and watch notifications. To check the connection, select the Wear companion bridge in Morphe and tap **Send test notification** at the bottom of OpenBubbles Settings → Morphe patches. The test does not send a real message.
 
