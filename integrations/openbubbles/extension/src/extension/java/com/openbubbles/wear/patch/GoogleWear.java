@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -41,16 +42,24 @@ final class GoogleWear {
         }
     }
 
-    static void addChats(List<JSONObject> directory) {
-        try (Query<GoogleChat> query = Database.INSTANCE.getGoogleChats()
-                .query(GoogleChat.Companion.live$local_ob_backend_release()).build()) {
-            for (GoogleChat chat : query.find()) {
+    static boolean addChats(List<JSONObject> directory, Set<Set<String>> iMessage, JSONArray hidden) {
+        // Build 309 marks conversations absent from the linked inbox as gone.
+        // Include their IDs in the first page so existing caches can hide them too.
+        try {
+            for (GoogleChat chat : Database.INSTANCE.getGoogleChats().getAll()) {
                 if (!isGuid(chat.getGuid())) continue;
-                try { directory.add(summary(chat)); }
-                catch (Exception e) { Log.w("OBWearPatch", "Skipped unreadable linked chat", e); }
+                try {
+                    if (chat.isGone() || chat.getDateDeleted() != null || RcsInbox.duplicate(chat, iMessage)) {
+                        hidden.put(chat.getGuid());
+                    } else if (chat.getLastMessageDate() != null) {
+                        directory.add(summary(chat));
+                    }
+                } catch (Exception e) { Log.w("OBWearPatch", "Skipped unreadable linked chat", e); }
             }
+            return true;
         } catch (RuntimeException e) {
             Log.w("OBWearPatch", "Linked conversations unavailable", e);
+            return false;
         }
     }
 

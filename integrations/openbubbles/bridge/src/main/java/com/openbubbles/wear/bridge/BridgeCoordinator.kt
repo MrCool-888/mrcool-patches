@@ -289,6 +289,11 @@ object BridgeCoordinator {
                 )
                 return@request
             }
+            reply.json?.optJSONArray("hiddenThreadIds")?.let { hidden ->
+                store.setInboxExclusions((0 until hidden.length()).mapNotNull {
+                    BridgeJson.canonicalId(hidden.optString(it))?.takeIf(Protocol::isChatGuid)
+                }.toSet())
+            }
             val jsonChats = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
             // Import oldest first so the bounded directory keeps the newest chats.
             val imported = jsonChats.mapNotNull(BridgeJson::thread).asReversed().map(::storeBridgeThread)
@@ -550,6 +555,7 @@ object BridgeCoordinator {
         generatedAt = System.currentTimeMillis(), phoneName = BridgeInfo.phoneName(),
         bridgeVersion = BridgeInfo.BRIDGE_VERSION, relayEnabled = prefs.relayEnabled,
         phoneLocked = BridgeInfo.isPhoneLocked(appContext), phoneAwake = BridgeInfo.isPhoneAwake(appContext),
+        hiddenThreadIds = store.hiddenIdsForSync(),
         conversations = threads.map { it.toSummary() }, contactsAccess = ContactDirectory.hasAccess(appContext),
         directBridge = PatchBridgeClient.isAvailable(appContext), backendState = PatchBridgeClient.backendState
     ))
@@ -566,6 +572,7 @@ object BridgeCoordinator {
 
     private fun publishThreadUpdate(thread: WireThread, alertMessageId: String? = null, hidePreview: Boolean = false) {
         if (!initialized || !prefs.relayEnabled) return
+        if (thread.id in store.hiddenIds) return
         val update = liveUpdate(thread, alertMessageId, hidePreview)
         WatchLink.putThread(appContext, update.thread)
         WatchLink.broadcast(appContext, Protocol.PATH_UPDATE, Wire.encodeBytes(update))

@@ -24,6 +24,20 @@ class BridgeStoreTest {
         context.getSharedPreferences("openbubbles_wear_store", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun archiveSurvivesRestartAndLateHistoryUntilRestored() {
+        val store = BridgeStore(context)
+        val id = "chat_gmessages-chat-123"
+        val row = WireThread(id = id, title = "Family", isGroup = true)
+        store.update(row)
+        store.setInboxExclusions(setOf(id))
+        val restored = BridgeStore(context)
+        restored.upsertIncoming(row)
+        assertTrue(restored.snapshot().isEmpty())
+        assertEquals(listOf(id), restored.hiddenIdsForSync())
+        restored.setInboxExclusions(emptySet())
+        assertEquals(id, restored.snapshot().single().id)
+    }
+
     @Test fun backendRefreshKeepsHumanTitleUntilBackendReportsARename() {
         val store = BridgeStore(context)
         val id = "chat_iMessage;+;family"

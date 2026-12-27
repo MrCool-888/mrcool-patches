@@ -20,8 +20,30 @@ class BridgeStore(context: Context) {
         synchronized(lock) { trim() }
     }
 
+    @Volatile var hiddenIds: Set<String> = prefs.getStringSet("hiddenIds", emptySet()).orEmpty().toSet()
+        private set
+
+    fun setInboxExclusions(ids: Set<String>) = synchronized(lock) {
+        if (ids != hiddenIds) {
+            hiddenIds = ids.toSet()
+            prefs.edit().putStringSet("hiddenIds", hiddenIds).apply()
+        }
+    }
+
+    // Keep cached IDs first and leave room for summaries in the 90 KB wire payload.
+    fun hiddenIdsForSync(): List<String> = synchronized(lock) {
+        val result = mutableListOf<String>()
+        var remaining = 40_000
+        for (id in hiddenIds.sortedByDescending { it in threads }) {
+            remaining -= id.length + 3
+            if (remaining < 0) break
+            result.add(id)
+        }
+        result
+    }
+
     fun snapshot(): List<WireThread> = synchronized(lock) {
-        threads.values.sortedByDescending { it.lastActivity() }
+        threads.values.filterNot { it.id in hiddenIds }.sortedByDescending { it.lastActivity() }
     }
 
     fun get(threadId: String): WireThread? = synchronized(lock) { threads[threadId] }
@@ -123,6 +145,7 @@ class BridgeStore(context: Context) {
     }
 
     fun clear() = synchronized(lock) {
+        setInboxExclusions(emptySet())
         threads = linkedMapOf()
         prefs.edit().remove(KEY_THREADS).apply()
     }

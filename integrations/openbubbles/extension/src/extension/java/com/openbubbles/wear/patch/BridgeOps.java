@@ -41,6 +41,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -136,12 +138,18 @@ final class BridgeOps {
         int offset = clamp(request.optInt("offset", 0), 0, MAX_CHAT_OFFSET);
         List<com.localob.messaging.backend.db.Chat> entities = Database.INSTANCE.getChats().getAll();
         List<JSONObject> chats = new ArrayList<>();
+        Set<Set<String>> iMessage = new HashSet<>();
+        JSONArray hidden = new JSONArray();
         int deleted = 0;
         int routingStubs = 0;
         int invalidGuids = 0;
         int unreadableRows = 0;
         for (com.localob.messaging.backend.db.Chat chat : entities) {
             try {
+                if (Boolean.TRUE.equals(chat.isArchived())) {
+                    if (validChatGuid(chat.getGuid())) hidden.put(chat.getGuid());
+                    continue;
+                }
                 if (chat.getDateDeleted() != null) {
                     deleted++;
                     continue;
@@ -155,6 +163,7 @@ final class BridgeOps {
                     continue;
                 }
                 chats.add(chatJson(chat));
+                RcsInbox.index(iMessage, chat);
             } catch (Throwable t) {
                 unreadableRows++;
             }
@@ -163,7 +172,8 @@ final class BridgeOps {
             Log.w(TAG, "Skipped chat rows: deleted=" + deleted + ", routing-stub=" + routingStubs +
                     ", invalid-guid=" + invalidGuids + ", unreadable=" + unreadableRows);
         }
-        GoogleWear.addChats(chats);
+        if (GoogleWear.addChats(chats, iMessage, hidden) && offset == 0)
+            out.put("hiddenThreadIds", hidden);
         Collections.sort(chats, (left, right) -> {
             int byActivity = Long.compare(right.optLong("lastTimestamp", 0L), left.optLong("lastTimestamp", 0L));
             return byActivity != 0 ? byActivity : left.optString("id").compareTo(right.optString("id"));

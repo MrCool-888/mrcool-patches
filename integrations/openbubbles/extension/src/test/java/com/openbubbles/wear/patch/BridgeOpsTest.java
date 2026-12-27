@@ -33,6 +33,15 @@ import static org.junit.Assert.*;
 @Config(sdk = 32, manifest = Config.NONE, application = Application.class,
         instrumentedPackages = {"com.localob.messaging", "kotlinx.datetime"})
 public class BridgeOpsTest {
+    @Test public void exactRosterUsesAllNumbersWithoutDependingOnOrderOrFormatting() {
+        var pair = RcsInbox.people(List.of("+1 (202) 555-0100", "2025550101"));
+        assertEquals(pair, RcsInbox.people(List.of("tel:+12025550101", "2025550100")));
+        assertNotEquals(pair, RcsInbox.people(List.of("2025550100")));
+        assertNotEquals(pair, RcsInbox.people(List.of("2025550100", "2025550102")));
+        assertNull(RcsInbox.people(List.of("2025550100", "unknown")));
+        assertNull(RcsInbox.people(List.of()));
+    }
+
     private static final String GUID = "iMessage;+;group-id";
 
     @SuppressWarnings("unchecked")

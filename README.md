@@ -173,7 +173,7 @@ The signed single phone APK updates our existing patched installation in place u
 
 #### Wear companion bridge
 
-With OpenBubbles Wear 3.3.0-dev.1 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. Select the labeled conversation to keep RCS and iMessage separate for the same contact. The phone delivers messages through the selected OpenBubbles conversation.
+With OpenBubbles Wear 3.3.0-dev.2 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. An active iMessage conversation hides the RCS row with the same full set of phone numbers. Archived conversations disappear from the watch after OpenBubbles refreshes its linked inbox. Both histories stay intact. The phone delivers messages through the selected OpenBubbles conversation.
 
 The Wear companion bridge sends watch notifications while the phone is locked and synchronizes dismissal of matching phone and watch notifications. To check the connection, select the Wear companion bridge in Morphe and tap **Send test notification** at the bottom of OpenBubbles Settings → Morphe patches. The test does not send a real message.
 

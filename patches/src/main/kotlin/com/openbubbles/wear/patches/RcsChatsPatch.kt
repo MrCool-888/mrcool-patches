@@ -1,6 +1,8 @@
 package com.openbubbles.wear.patches
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
@@ -52,9 +54,43 @@ val rcsChatsPatch = bytecodePatch(
         linkRcsThread()
         addTransportPlaceholder()
         addRcsIdentityHooks()
+        filterRcsInbox()
         addRcsColorHooks()
         addRcsCallHooks()
     }
+}
+
+// Filter only the inbox's local sibling list. The original list also serves message routing.
+private fun BytecodePatchContext.filterRcsInbox() {
+    val helper = "Lcom/openbubbles/wear/patch/RcsInbox;"
+    val stored = "Lcom/localob/messaging/backend/db/StoredChat;"
+    val filter = mutableClassDefBy("Lcom/localob/messaging/backend/db/CanonicalChatFilter;")
+    val canonical = filter.methods.single { it.name == "isCanonical" && it.parameterTypes.first().toString() == stored }
+    val body = canonical.implementation!!
+    val first = body.instructions.first()
+    val cast = canonical.refs("Ljava/util/List;").single { body.instructions[it].opcode == Opcode.CHECK_CAST }
+    val rows = (body.instructions[cast] as OneRegisterInstruction).registerA
+    fun MutableMethod.filterList(index: Int, register: Int) {
+        addInstructions(index, """
+            invoke-static/range {v$register .. v$register}, $helper->visible(Ljava/util/List;)Ljava/util/List;
+            move-result-object v$register
+        """.trimIndent())
+    }
+    canonical.filterList(cast + 1, rows)
+    canonical.addInstructionsWithLabels(0, """
+        invoke-static/range {p1 .. p1}, $helper->hidden($stored)Z
+        move-result v0
+        if-eqz v0, :original
+        sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+        return-object v0
+    """.trimIndent(), ExternalLabel("original", first))
+
+    val service = "Lcom/localob/messaging/backend/merge/MergedBackendService;"
+    val pins = mutableClassDefBy(service).methods.single { it.name == "computePinnedChats" }
+    val result = pins.refs("$service->pinnedRows()Ljava/util/List;").single() + 1
+    val instruction = pins.implementation!!.instructions[result]
+    if (instruction.opcode != Opcode.MOVE_RESULT_OBJECT) throw PatchException("Unexpected pinned chat list")
+    pins.filterList(result + 1, (instruction as OneRegisterInstruction).registerA)
 }
 
 private fun MutableMethod.refs(target: String) = implementation!!.instructions.mapIndexedNotNull { index, ins ->

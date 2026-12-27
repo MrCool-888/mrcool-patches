@@ -18,7 +18,7 @@ final class RcsNumbers {
         return NUMBER.matcher(value).matches() ? value : null;
     }
 
-    private static String key(String phone) {
+    static String key(String phone) {
         if (phone.startsWith("+")) phone = phone.substring(1);
         return phone.length() == 11 && phone.startsWith("1") ? phone.substring(1) : phone;
     }
