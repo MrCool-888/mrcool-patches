@@ -49,7 +49,7 @@ final class GoogleWear {
             for (GoogleChat chat : Database.INSTANCE.getGoogleChats().getAll()) {
                 if (!isGuid(chat.getGuid())) continue;
                 try {
-                    if (chat.isGone() || chat.getDateDeleted() != null || RcsInbox.duplicate(chat, iMessage)) {
+                    if (InboxArchive.contains(chat.getGuid()) || chat.isGone() || chat.getDateDeleted() != null || RcsInbox.duplicate(chat, iMessage)) {
                         hidden.put(chat.getGuid());
                     } else if (chat.getLastMessageDate() != null) {
                         directory.add(summary(chat));
@@ -71,7 +71,7 @@ final class GoogleWear {
             if (members.length() == 32) break;
             if (person != null && !person.isBlank()) members.put(BridgeOps.bounded(person, 254));
         }
-        String title = chat.getDisplayName();
+        String title = !group && chat.getAddresses().size() > people.size() ? "" : chat.getDisplayName();
         JSONObject out = new JSONObject().put("id", chat.getGuid()).put("isGroup", group)
                 .put("participants", members).put("unread", chat.getHasUnreadMessage())
                 .put("transport", chat.isRcs() ? "RCS" : group ? "MMS" : "SMS")

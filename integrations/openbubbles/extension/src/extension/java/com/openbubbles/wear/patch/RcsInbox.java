@@ -69,6 +69,12 @@ public final class RcsInbox {
     }
 
     public static boolean hidden(StoredChat row) {
+        if (row == null) return false;
+        if (InboxArchive.contains(row.getGuid())) return true;
+        return duplicateRow(row);
+    }
+
+    private static boolean duplicateRow(StoredChat row) {
         if (!(row instanceof GoogleChat)) return false;
         GoogleChat chat = (GoogleChat) row;
         try {
@@ -80,10 +86,19 @@ public final class RcsInbox {
 
     // Keep the host's normal winner selection for all remaining siblings and pins.
     public static List<StoredChat> visible(List<StoredChat> rows) {
+        return filter(rows, false);
+    }
+
+    // Preserve the host pin list so restoring from the archive needs no database write.
+    public static List<StoredChat> pinned(List<StoredChat> rows) {
+        return filter(rows, true);
+    }
+
+    private static List<StoredChat> filter(List<StoredChat> rows, boolean pins) {
         List<StoredChat> result = null;
         for (int i = 0; i < rows.size(); i++) {
             StoredChat row = rows.get(i);
-            if (hidden(row)) {
+            if (pins ? duplicateRow(row) : hidden(row)) {
                 if (result == null) result = new ArrayList<>(rows.subList(0, i));
             } else if (result != null) result.add(row);
         }

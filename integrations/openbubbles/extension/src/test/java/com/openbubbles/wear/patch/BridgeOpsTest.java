@@ -33,6 +33,18 @@ import static org.junit.Assert.*;
 @Config(sdk = 32, manifest = Config.NONE, application = Application.class,
         instrumentedPackages = {"com.localob.messaging", "kotlinx.datetime"})
 public class BridgeOpsTest {
+    @Test public void archiveIsReversibleAndDoesNotHideSimilarIds() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        InboxArchive.change(context, List.of("thread1", "thread2"), "Pair");
+        InboxArchive.load(context);
+        assertTrue(InboxArchive.contains("thread1"));
+        assertTrue(InboxArchive.contains("thread2"));
+        assertFalse(InboxArchive.contains("thread10"));
+        InboxArchive.change(context, List.of("thread2"), null);
+        assertFalse(InboxArchive.contains("thread1"));
+        assertFalse(InboxArchive.contains("thread2"));
+    }
+
     @Test public void exactRosterUsesAllNumbersWithoutDependingOnOrderOrFormatting() {
         var pair = RcsInbox.people(List.of("+1 (202) 555-0100", "2025550101"));
         assertEquals(pair, RcsInbox.people(List.of("tel:+12025550101", "2025550100")));

@@ -72,6 +72,10 @@ public final class EmbeddedHooks {
         }
     }
 
+    static void inboxChanged() {
+        if (started) scheduleBackendChanged();
+    }
+
     private static void scheduleBackendChanged() {
         if (!changeQueued.compareAndSet(false, true)) return;
         MAIN.post(() -> {

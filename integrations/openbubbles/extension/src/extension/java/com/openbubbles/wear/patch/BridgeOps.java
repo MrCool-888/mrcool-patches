@@ -162,8 +162,9 @@ final class BridgeOps {
                     invalidGuids++;
                     continue;
                 }
-                chats.add(chatJson(chat));
                 RcsInbox.index(iMessage, chat);
+                if (InboxArchive.contains(chat.getGuid())) hidden.put(chat.getGuid());
+                else chats.add(chatJson(chat));
             } catch (Throwable t) {
                 unreadableRows++;
             }

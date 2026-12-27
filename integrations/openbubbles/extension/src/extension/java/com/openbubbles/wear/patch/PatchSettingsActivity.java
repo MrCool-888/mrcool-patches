@@ -106,6 +106,10 @@ public final class PatchSettingsActivity extends Activity {
             content.addView(retryDetail);
         }
         if (PatchSettings.hasRcsChatsPatch(this)) {
+            Button archived = new Button(this);
+            archived.setText("Archived chats");
+            archived.setOnClickListener(view -> InboxArchive.manage(this));
+            content.addView(archived);
             TextView rcsTitle = new TextView(this);
             rcsTitle.setText("RCS chat controls");
             rcsTitle.setTextSize(18);
@@ -179,6 +183,7 @@ public final class PatchSettingsActivity extends Activity {
                     return;
                 }
                 PatchSettings.setRcsNumber(this, value);
+                InboxArchive.refresh();
                 phone.setText(PatchSettings.rcsNumber(this));
                 android.widget.Toast.makeText(this, "Saved. Restart OpenBubbles to refresh chats.",
                         android.widget.Toast.LENGTH_LONG).show();

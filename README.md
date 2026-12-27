@@ -146,11 +146,13 @@ Both switches default to on. Tap **Restart OpenBubbles** after changing either s
 
 #### RCS chat controls
 
+Tap a chat’s name and choose **Conversation → Archive chat** to hide it in OpenBubbles and on the watch. Restore it from **Settings → Morphe patches → Archived chats**. This archive is local to OpenBubbles. It preserves history and leaves the Google Messages archive and notification settings alone.
+
 One patch covers the inbox, open conversations, chat details and composer. In **OpenBubbles → Settings → Morphe patches → RCS chat controls** you can change these settings.
 
 - **Show message type** is on by default. The empty composer shows RCS, iMessage, SMS or MMS for the current route. On the SMS route, groups, media and a subject indicate MMS. The carrier can still change the final delivery method. Turn this off to restore **Message**.
 - **Outgoing bubble color** offers native green, blue, purple or teal for RCS. **Follow app theme** uses the same outgoing colors as iMessage for RCS, SMS and MMS. Reopen the conversation to refresh existing bubbles.
-- **Your RCS number** lets you identify your own line if it still appears beside the contact. Enter the linked number with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear and save the field to restore automatic detection from the chat’s self flag or the default SMS line when Android allows it.
+- **Your RCS number** lets you identify your own line if it still appears beside the contact. Enter the linked number with its country code, tap **Save RCS number**, then **Restart OpenBubbles**. Clear and save the field to restore automatic detection from the chat’s self flag, an unambiguous self number in other linked conversations or the default SMS line when Android allows it.
 
 Direct RCS conversations show one contact in the header and details. RCS groups hide your own line from the title, avatar and member list when it can be identified. These display changes leave the original chat and recipients intact.
 
@@ -173,7 +175,7 @@ The signed single phone APK updates our existing patched installation in place u
 
 #### Wear companion bridge
 
-With OpenBubbles Wear 3.3.0-dev.2 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. An active iMessage conversation hides the RCS row with the same full set of phone numbers. Archived conversations disappear from the watch after OpenBubbles refreshes its linked inbox. Both histories stay intact. The phone delivers messages through the selected OpenBubbles conversation.
+With OpenBubbles Wear 3.3.0-dev.3 and this updated bridge, the watch can open RCS, SMS and MMS conversations from OpenBubbles build 20002309. Set up RCS on the phone, enable **Settings → Morphe patches → Wear companion bridge**, then sync on the watch. An active iMessage conversation hides the RCS row with the same full set of phone numbers. Archived conversations disappear from the watch after OpenBubbles refreshes its linked inbox. Both histories stay intact. The phone delivers messages through the selected OpenBubbles conversation.
 
 The Wear companion bridge sends watch notifications while the phone is locked and synchronizes dismissal of matching phone and watch notifications. To check the connection, select the Wear companion bridge in Morphe and tap **Send test notification** at the bottom of OpenBubbles Settings → Morphe patches. The test does not send a real message.
 

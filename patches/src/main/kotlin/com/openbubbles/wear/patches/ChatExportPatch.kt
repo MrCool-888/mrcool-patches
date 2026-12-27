@@ -18,9 +18,15 @@ private val exportRow = ImmutableMethodReference(
     "Lcom/openbubbles/wear/patch/ChatExportActivity;", "settingRow", listOf(CHAT, COMPOSER), "V",
 )
 
-internal fun BytecodePatchContext.addChatExportRow() {
-    if (classDefBy(exportRow.definingClass).methods.none { it == exportRow }) {
-        throw PatchException("The chat export extension is missing its settings row")
+internal fun BytecodePatchContext.addChatExportRow() = addConversationRow(exportRow)
+
+internal fun BytecodePatchContext.addArchiveRow() = addConversationRow(ImmutableMethodReference(
+    "Lcom/openbubbles/wear/patch/InboxArchive;", "settingRow", listOf(CHAT, COMPOSER), "V",
+))
+
+private fun BytecodePatchContext.addConversationRow(row: ImmutableMethodReference) {
+    if (classDefBy(row.definingClass).methods.none { it == row }) {
+        throw PatchException("The conversation extension is missing its settings row")
     }
     val section = mutableClassDefBy(CHAT_SETTINGS).methods.singleOrNull {
         it.name == "ChatSettingsScreen\$lambda\$43\$0\$4" &&
@@ -36,13 +42,13 @@ internal fun BytecodePatchContext.addChatExportRow() {
             if (instruction.opcode != Opcode.INVOKE_STATIC || instruction.registerCount != 3) {
                 throw PatchException("Unexpected conversation settings row registers")
             }
-            BuilderInstruction35c(Opcode.INVOKE_STATIC, 2, instruction.registerC, instruction.registerD, 0, 0, 0, exportRow)
+            BuilderInstruction35c(Opcode.INVOKE_STATIC, 2, instruction.registerC, instruction.registerD, 0, 0, 0, row)
         }
         is Instruction3rc -> {
             if (instruction.opcode != Opcode.INVOKE_STATIC_RANGE || instruction.registerCount != 3) {
                 throw PatchException("Unexpected conversation settings row register range")
             }
-            BuilderInstruction3rc(Opcode.INVOKE_STATIC_RANGE, instruction.startRegister, 2, exportRow)
+            BuilderInstruction3rc(Opcode.INVOKE_STATIC_RANGE, instruction.startRegister, 2, row)
         }
         else -> throw PatchException("Unexpected conversation settings row invocation")
     }

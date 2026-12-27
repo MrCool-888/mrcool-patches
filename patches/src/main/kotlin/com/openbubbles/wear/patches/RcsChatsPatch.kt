@@ -55,6 +55,22 @@ val rcsChatsPatch = bytecodePatch(
         addTransportPlaceholder()
         addRcsIdentityHooks()
         filterRcsInbox()
+        addArchiveRow()
+        val notifications = mutableClassDefBy("Lcom/localob/messaging/app/notifications/ChatNotifications;")
+        val avatar = notifications.methods.single { it.name == "groupAvatar" }
+        val fill = avatar.refs("Landroid/graphics/Canvas;->drawColor(I)V").single()
+        val paint = avatar.implementation!!.instructions[fill] as Instruction35c
+        if (paint.opcode != Opcode.INVOKE_VIRTUAL || paint.registerCount != 2) {
+            throw PatchException("Unexpected group avatar background")
+        }
+        avatar.replaceInstruction(fill, "invoke-static {v${paint.registerC}, v${paint.registerD}}, " +
+            "Lcom/openbubbles/wear/patch/RcsNotification;->background(Landroid/graphics/Canvas;I)V")
+        val describe = notifications.methods.single { it.name == "describe" }
+        for (index in describe.refs("$CHAT->getParticipantsFlow()$FLOW")) {
+            val ins = describe.implementation!!.instructions[index]
+            val reg = if (ins is Instruction3rc) ins.startRegister else (ins as Instruction35c).registerC
+            describe.replaceInstruction(index, "invoke-static/range {v$reg .. v$reg}, $RCS->participants($CHAT)$FLOW")
+        }
         addRcsColorHooks()
         addRcsCallHooks()
     }
@@ -70,13 +86,13 @@ private fun BytecodePatchContext.filterRcsInbox() {
     val first = body.instructions.first()
     val cast = canonical.refs("Ljava/util/List;").single { body.instructions[it].opcode == Opcode.CHECK_CAST }
     val rows = (body.instructions[cast] as OneRegisterInstruction).registerA
-    fun MutableMethod.filterList(index: Int, register: Int) {
+    fun MutableMethod.filterList(index: Int, register: Int, name: String) {
         addInstructions(index, """
-            invoke-static/range {v$register .. v$register}, $helper->visible(Ljava/util/List;)Ljava/util/List;
+            invoke-static/range {v$register .. v$register}, $helper->$name(Ljava/util/List;)Ljava/util/List;
             move-result-object v$register
         """.trimIndent())
     }
-    canonical.filterList(cast + 1, rows)
+    canonical.filterList(cast + 1, rows, "visible")
     canonical.addInstructionsWithLabels(0, """
         invoke-static/range {p1 .. p1}, $helper->hidden($stored)Z
         move-result v0
@@ -90,7 +106,27 @@ private fun BytecodePatchContext.filterRcsInbox() {
     val result = pins.refs("$service->pinnedRows()Ljava/util/List;").single() + 1
     val instruction = pins.implementation!!.instructions[result]
     if (instruction.opcode != Opcode.MOVE_RESULT_OBJECT) throw PatchException("Unexpected pinned chat list")
-    pins.filterList(result + 1, (instruction as OneRegisterInstruction).registerA)
+    pins.filterList(result + 1, (instruction as OneRegisterInstruction).registerA, "pinned")
+
+    val archive = "Lcom/openbubbles/wear/patch/InboxArchive;"
+    val pager = mutableClassDefBy(service).methods.single { it.name == "chatPager\$lambda\$2" }
+    val pinnedList = mutableClassDefBy(UI + "ChatListScreenKt;").methods.single {
+        it.name == "ChatListScreen\$lambda\$8"
+    }
+    for (method in listOf(pager, pinnedList)) {
+        val body = method.implementation!!
+        val end = body.instructions.indices.single { body.instructions[it].opcode == Opcode.RETURN_OBJECT }
+        val reg = (body.instructions[end] as OneRegisterInstruction).registerA
+        val range = "{v$reg .. v$reg}"
+        if (method == pager) {
+            method.addInstructions(end, "invoke-static/range $range, $archive->track(Landroidx/paging/PagingSource;)V")
+        } else {
+            method.addInstructions(end, """
+                invoke-static/range $range, $archive->pins(Ljava/util/List;)Ljava/util/List;
+                move-result-object v$reg
+            """.trimIndent())
+        }
+    }
 }
 
 private fun MutableMethod.refs(target: String) = implementation!!.instructions.mapIndexedNotNull { index, ins ->

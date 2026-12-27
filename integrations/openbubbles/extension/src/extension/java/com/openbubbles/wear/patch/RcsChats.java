@@ -43,8 +43,12 @@ public final class RcsChats {
     public static synchronized void initialize(Context context) {
         if (application != null) return;
         application = context.getApplicationContext();
+        InboxArchive.load(application);
         // No new permissions. Some linked phones have no SIM or do not expose their number.
-        new Thread(() -> deviceNumber = readDeviceNumber(context), "RCS line lookup").start();
+        new Thread(() -> {
+            deviceNumber = readDeviceNumber(application);
+            LinkedLine.confirmed();
+        }, "RCS line lookup").start();
     }
 
     @SuppressWarnings("deprecation")
@@ -131,9 +135,14 @@ public final class RcsChats {
 
     // The inbox can supply GoogleChat directly. Opening even a single thread through
     // MergedBackendService.chatById wraps it. Only examine the currently routed member.
-    private static GoogleChat googleRoute(Chat chat) {
+    private static GoogleChat linkedChat(Chat chat) {
         if (chat instanceof MergedChat) chat = MorpheRcsRoute.thread((MergedChat) chat);
-        return chat instanceof GoogleChat && ((GoogleChat) chat).isRcs() ? (GoogleChat) chat : null;
+        return chat instanceof GoogleChat ? (GoogleChat) chat : null;
+    }
+
+    private static GoogleChat googleRoute(Chat chat) {
+        GoogleChat google = linkedChat(chat);
+        return google != null && google.isRcs() ? google : null;
     }
 
     static boolean isRcs(Chat chat) { return googleRoute(chat) != null; }
@@ -149,6 +158,7 @@ public final class RcsChats {
                 }
             }
         }
+        if (self == null) self = LinkedLine.confirmed();
         return RcsNumbers.visible(participants, self != null ? self : deviceNumber);
     }
 
@@ -160,22 +170,24 @@ public final class RcsChats {
     }
 
     public static boolean isGroup(Chat chat) {
-        return chat.isGroup() && peer(chat) == null;
+        if (!chat.isGroup()) return false;
+        GoogleChat linked = linkedChat(chat);
+        return linked == null || visible(linked, chat.getParticipantsFlow().getValue()).size() != 1;
     }
 
     public static StateFlow<List<String>> handles(Chat chat) {
-        return isRcs(chat) ? participants(chat) : chat.getHandlesFlow();
+        return linkedChat(chat) != null ? participants(chat) : chat.getHandlesFlow();
     }
 
     public static StateFlow<List<String>> participants(Chat chat) {
-        if (!isRcs(chat)) return chat.getParticipantsFlow();
+        if (linkedChat(chat) == null) return chat.getParticipantsFlow();
         synchronized (flows) {
             WeakReference<StateFlow<List<String>>> entry = flows.get(chat);
             StateFlow<List<String>> flow = entry == null ? null : entry.get();
             if (flow == null) {
                 StateFlow<List<String>> source = chat.getParticipantsFlow();
-                flow = new DerivedStateFlow<>(() -> visible(googleRoute(chat), source.getValue()),
-                        FlowKt.map(source, (list, continuation) -> visible(googleRoute(chat), list)));
+                flow = new DerivedStateFlow<>(() -> visible(linkedChat(chat), source.getValue()),
+                        FlowKt.map(source, (list, continuation) -> visible(linkedChat(chat), list)));
                 flows.put(chat, new WeakReference<>(flow));
             }
             return flow;

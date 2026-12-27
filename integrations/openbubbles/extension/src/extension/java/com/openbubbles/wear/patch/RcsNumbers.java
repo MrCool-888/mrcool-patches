@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 final class RcsNumbers {
-    private static final Pattern FORMATTING = Pattern.compile("[ ()\\-.]");
+    private static final Pattern FORMATTING = Pattern.compile("[ ()\\-.\\p{Zs}\\u200e\\u200f\\u2010-\\u2015]");
     private static final Pattern NUMBER = Pattern.compile("\\+?[0-9]{7,15}");
 
     private RcsNumbers() {}
@@ -15,6 +15,7 @@ final class RcsNumbers {
         String value = raw.trim();
         if (value.regionMatches(true, 0, "tel:", 0, 4)) value = value.substring(4);
         value = FORMATTING.matcher(value).replaceAll("");
+        if (value.startsWith("00") && value.length() > 9) value = "+" + value.substring(2);
         return NUMBER.matcher(value).matches() ? value : null;
     }
 
