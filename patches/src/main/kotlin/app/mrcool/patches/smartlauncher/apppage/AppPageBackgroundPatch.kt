@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.PatchException
 import app.mrcool.patches.smartlauncher.shared.addSettingsRow
 import app.mrcool.patches.smartlauncher.shared.references
 import app.mrcool.patches.smartlauncher.smartLauncherUiPatch
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 
 private const val BACKGROUND = "Lapp/mrcool/extension/smartlauncher/AppPageBackground;"
@@ -42,7 +43,9 @@ val appPageBackgroundPatch = smartLauncherUiPatch(
         val code = backdrop.instructions
         val paint = code.indexOfFirst { it.references("Llw0;->c(Landroid/graphics/Canvas;)Landroid/graphics/Paint;") }
         val draw = code.getOrNull(paint + 2) as? Instruction35c
-        if (panel.instructions.none { it.references("Lml8;->c:Lcl8;") } ||
+        val styleStore = panel.instructions.indexOfFirst { it.references("Lml8;->c:Lcl8;") }
+        if (styleStore < 0 || panel.instructions[styleStore].opcode != Opcode.IPUT_OBJECT ||
+            panel.instructions.getOrNull(styleStore + 1)?.opcode != Opcode.SGET_OBJECT ||
             transition.implementation!!.registerCount != 15 ||
             !transition.instructions[1].references("Lwp6;") ||
             backdrop.implementation!!.registerCount != 6 || paint < 0 ||
@@ -50,7 +53,9 @@ val appPageBackgroundPatch = smartLauncherUiPatch(
             !code[paint + 2].references("Landroid/graphics/Canvas;->drawPaint(Landroid/graphics/Paint;)V")
         ) throw PatchException("Unexpected panel background in Smart Launcher build 034")
 
-        panel.addInstructions(panel.instructions.lastIndex,
+        // ml8.<init> reuses the int parameter register v1 for its d field near the end.
+        // Register the panel before that overwrite so the verifier still sees p1 as an int.
+        panel.addInstructions(styleStore + 1,
             "invoke-static {p1, p2, p3}, $BACKGROUND->panel(ILandroid/view/View;Ljava/lang/Object;)V")
         transition.addInstructions(2,
             "invoke-static {v0, p1, p2, p3}, $BACKGROUND->transition(Landroid/graphics/drawable/Drawable;Ljava/lang/Object;Ljava/lang/Object;F)V")

@@ -102,10 +102,12 @@ The Smart Launcher bundle selects [App page background](#app-page-background) an
 
 Open **Settings → App page → App page background**. **Use custom background** defaults
 to on. Turn it off to restore the launcher theme without losing your dim and blur settings.
-Turn on **Dim** to set the black overlay opacity or **Blur radius** to adjust wallpaper blur.
-Both overrides start off. Turn either one off to follow the launcher theme again.
-Blur uses Smart Launcher's wallpaper image. If the image is unavailable, the original
-background stays visible and the dim control can still darken it.
+**Dim** and **Blur radius** both start off and follow the launcher theme until switched on.
+**Dim** sets a black overlay opacity on the App page background. While Dim is on, the App
+page uses Smart Launcher's wallpaper with a black overlay in place of the theme's tint.
+**Blur radius** blurs Smart Launcher's wallpaper and keeps the theme tint when Dim is off.
+If the wallpaper image is unavailable, the original background stays visible and the dim
+control can still darken it.
 
 ### Select multiple apps
 
@@ -117,7 +119,7 @@ checking the icons you want.
 
 - **Add to Home** copies icons to the current Home page. If the whole selection will not fit, no icons are added.
 - **Move to folder** and **New folder** move the selected apps within the drawer. **Move to category** takes them out of their current folders.
-- **Hide** asks for confirmation. **Uninstall** opens one Android prompt per package in the current profile. Cancel a prompt to stop the queue.
+- **Hide** asks for confirmation. **Uninstall** opens one Android prompt per package. It works only when every selected app is in the current profile and none is Smart Launcher; otherwise it shows a message asking you to adjust the selection. Cancel a prompt to stop the queue.
 
 ### Auto-lock home screen editing
 
@@ -148,7 +150,9 @@ classes from an earlier bundle when re-patching an APK.
 **Re-signed copies.** The patches include the shared signature-check bypass.
 Morphe applied the two new patches separately, together and with the other UI patches
 using strict fingerprint validation. Reapplying that set made no further method changes.
-The new features still need an on-device check.
+The two new features were tested in Waydroid on Android 13, including startup, settings,
+background changes and bulk actions. Check them on your phone before using the build as
+your daily Home app.
 
 ### Icon Pack Studio
 
