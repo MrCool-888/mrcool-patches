@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T22:20:09",
-  "description": "## [1.14.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.1...v1.14.0-dev.2) (2026-12-28)\n\n### ✨ New Features\n\n* **SmartLauncher:** add app page background controls and multi-select apps ([c8a7eb4](https://github.com/MrCool-888/mrcool-patches/commit/c8a7eb488f38f9ed3e658b346beef7ebdc6fd836)), closes [#39](https://github.com/MrCool-888/mrcool-patches/issues/39) [#40](https://github.com/MrCool-888/mrcool-patches/issues/40)",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.2/patches-1.14.0-dev.2.mpp",
+  "created_at": "2026-12-28T23:20:46",
+  "description": "## [1.14.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.2...v1.14.0-dev.3) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** register App page panel before int parameter reuse ([ec5b99b](https://github.com/MrCool-888/mrcool-patches/commit/ec5b99b86daf88a4c066076cc6baf484d789bda1))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.3/patches-1.14.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.14.0-dev.2"
+  "version": "1.14.0-dev.3"
 }

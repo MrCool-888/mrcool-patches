@@ -1,3 +1,9 @@
+## [1.14.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.2...v1.14.0-dev.3) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** register App page panel before int parameter reuse ([ec5b99b](https://github.com/MrCool-888/mrcool-patches/commit/ec5b99b86daf88a4c066076cc6baf484d789bda1))
+
 ## [1.14.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.1...v1.14.0-dev.2) (2026-12-28)
 
 ### ✨ New Features
