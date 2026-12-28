@@ -1,3 +1,9 @@
+## [1.14.0-dev.2](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.1...v1.14.0-dev.2) (2026-12-28)
+
+### ✨ New Features
+
+* **SmartLauncher:** add app page background controls and multi-select apps ([c8a7eb4](https://github.com/MrCool-888/mrcool-patches/commit/c8a7eb488f38f9ed3e658b346beef7ebdc6fd836)), closes [#39](https://github.com/MrCool-888/mrcool-patches/issues/39) [#40](https://github.com/MrCool-888/mrcool-patches/issues/40)
+
 ## [1.14.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0...v1.14.0-dev.1) (2026-12-28)
 
 ### ✨ New Features
