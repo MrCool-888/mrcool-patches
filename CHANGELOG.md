@@ -1,3 +1,22 @@
+## [1.14.0-dev.1](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0...v1.14.0-dev.1) (2026-12-28)
+
+### ✨ New Features
+
+* **OpenBubbles:** add RCS DM presentation, outgoing colors and external call controls ([8ab33d4](https://github.com/MrCool-888/mrcool-patches/commit/8ab33d4f834b2d99045165d0687bbfc4880634bc))
+* **OpenBubbles:** archive conversations locally and resolve imported RCS identities ([89bd724](https://github.com/MrCool-888/mrcool-patches/commit/89bd72455f8989932da4f6a31bf322743ce082e4))
+* **OpenBubbles:** support build 20002309 ([8e9948a](https://github.com/MrCool-888/mrcool-patches/commit/8e9948ae9cfac02b14727f7977bd486b07ce5b86))
+* **OpenBubbles:** sync native RCS conversations with Wear OS ([2739447](https://github.com/MrCool-888/mrcool-patches/commit/2739447c388c4967500d35088367eef5c646efb9))
+* **SmartLauncher:** add app page background controls and multi-select apps ([c8a7eb4](https://github.com/MrCool-888/mrcool-patches/commit/c8a7eb488f38f9ed3e658b346beef7ebdc6fd836)), closes [#39](https://github.com/MrCool-888/mrcool-patches/issues/39) [#40](https://github.com/MrCool-888/mrcool-patches/issues/40)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** clear Google Messages warning on reconnect and offer bounded Use here recovery ([18f9c22](https://github.com/MrCool-888/mrcool-patches/commit/18f9c228f0e89adaea80fed5ff232a8c2f39f2a0))
+* **OpenBubbles:** hide exact RCS duplicates and sync archived inbox exclusions to Wear ([751be41](https://github.com/MrCool-888/mrcool-patches/commit/751be412a230839b19846dd5dc0b108dcbfb9430))
+* **OpenBubbles:** hide the local RCS group member and use the video button for Meet invitations ([a010d8a](https://github.com/MrCool-888/mrcool-patches/commit/a010d8aa5ca58b7ff70a2d2c4cac5b41f0f43b05))
+* **OpenBubbles:** preserve DM identity across service switches and recover each RCS conflict by default ([53ab285](https://github.com/MrCool-888/mrcool-patches/commit/53ab285231ae60b9d39398234db17d1f219bc9a4))
+* **OpenBubbles:** recognize opened RCS DMs and add Google calls, transport labels and theme colors ([20cac2e](https://github.com/MrCool-888/mrcool-patches/commit/20cac2eef17015d1c122ef46c9458e9b85c8313e))
+* **OpenBubbles:** resolve imported RCS peers and match full inbox rosters by contact ([22a9eff](https://github.com/MrCool-888/mrcool-patches/commit/22a9eff8c119736d6e72aecaac7c759d39254ef9))
+
 ## [1.13.0](https://github.com/MrCool-888/mrcool-patches/compare/v1.12.0...v1.13.0) (2026-12-27)
 
 ### ✨ New Features
