@@ -35,10 +35,10 @@ jobs:
         run: |
           python integrations/openbubbles/verify-extension.py
           python -m unittest discover -s integrations/openbubbles/scripts
-      - name: Test patches and earbuds helper
+      - name: Test patches and launcher helpers
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :patches:test :extensions:smartlauncher:widgetTest --no-daemon
+        run: ./gradlew :patches:test :extensions:smartlauncher:widgetTest :extensions:smartlauncher:appPageTest --no-daemon
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
