@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T21:17:49",
-  "description": "## [1.13.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.13.0-dev.6...v1.13.0-dev.7) (2026-12-26)\n\n### 🐛 Bug Fixes\n\n* **OpenBubbles:** hide the local RCS group member and use the video button for Meet invitations ([a010d8a](https://github.com/MrCool-888/mrcool-patches/commit/a010d8aa5ca58b7ff70a2d2c4cac5b41f0f43b05))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.13.0-dev.7/patches-1.13.0-dev.7.mpp",
+  "created_at": "2026-12-29T00:55:29",
+  "description": "## [1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.5...v1.14.0-dev.6) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** explain Blur wallpaper access in the background dialog ([c75b1e5](https://github.com/MrCool-888/mrcool-patches/commit/c75b1e5fa691bdae5be604a42ae05087ff14b1d5))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.6/patches-1.14.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.13.0-dev.7"
+  "version": "1.14.0-dev.6"
 }

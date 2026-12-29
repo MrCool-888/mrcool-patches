@@ -1,7 +1,39 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.7",
+  "version": "1.14.0-dev.6",
   "patches": [
+    {
+      "name": "App page background",
+      "description": "Adjust dim and blur independently of Home under Settings → App page → App page background.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "ginlemon.flowerfree",
+          "name": "Smart Launcher",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "6.6 build 034",
+              "versionCodes": {
+                "ARM64_V8A": 660340,
+                "ARMEABI_V7A": 660340,
+                "X86_64": 660340,
+                "X86": 660340
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": "Universal APK, version code 660340."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Auto-lock home screen editing",
       "description": "Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen.",
@@ -261,6 +293,38 @@
               "isExperimental": false,
               "minSdk": 29,
               "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Select multiple apps",
+      "description": "Long-press an app in the App page or a drawer folder to add apps to Home, move, hide or uninstall them together.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "ginlemon.flowerfree",
+          "name": "Smart Launcher",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "6.6 build 034",
+              "versionCodes": {
+                "ARM64_V8A": 660340,
+                "ARMEABI_V7A": 660340,
+                "X86_64": 660340,
+                "X86": 660340
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": "Universal APK, version code 660340."
             }
           ]
         }

@@ -11,9 +11,9 @@ Get the Morphe patch bundle from the [latest stable release](https://github.com/
 Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe Manager, then select the patches you want for your app.
 
 <!-- PATCHES_START -->
-> **[v1.13.0-dev.7](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.13.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;12 patches total
+> **[v1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/releases/tag/v1.14.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
 <details open>
-<summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>📦 Smart Launcher&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
 
 **Package name:** `ginlemon.flowerfree`
@@ -26,9 +26,11 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [App page background](#app-page-background) | Adjust dim and blur independently of Home under Settings → App page → App page background. |  |
 | [Auto-lock home screen editing](#auto-lock-home-screen-editing) | Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen. | • Re-lock after (minutes)<br>• Re-lock when the screen turns off |
 | [Enable Pro](#enable-pro) | Enables app features locked behind the subscription paywall. |  |
 | [Fix Galaxy Buds3 Pro widget](#fix-galaxy-buds3-pro-widget) | Fixes widget configuration on Samsung One UI 8.5, keeps the layout in sync, and fits the Disconnected status on one line. |  |
+| [Select multiple apps](#select-multiple-apps) | Long-press an app in the App page or a drawer folder to add apps to Home, move, hide or uninstall them together. |  |
 | [True app hiding](#true-app-hiding) | Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps. |  |
 
 </details>
@@ -93,6 +95,35 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 
 ## Patch usage
 
+The Smart Launcher bundle selects [App page background](#app-page-background) and
+[Select multiple apps](#select-multiple-apps) by default. Each patch has its own switch under Settings → App page.
+
+### App page background
+
+Open **Settings → App page → App page background**. **Use custom background** defaults
+to on. Turn it off to restore the launcher theme without losing your dim and blur settings.
+**Dim** and **Blur radius** both start off and follow the launcher theme until switched on.
+**Dim** sets a black overlay opacity on the App page background. While Dim is on, the App
+page uses Smart Launcher's wallpaper with a black overlay in place of the theme's tint.
+**Blur radius** blurs Smart Launcher's wallpaper. With a blurred wallpaper theme it keeps
+the theme tint when Dim is off. With a flat or gradient theme, Blur replaces the theme
+background with the blurred wallpaper; radius zero shows the unblurred wallpaper.
+Blur needs Smart Launcher to read your wallpaper. If the wallpaper image is unavailable,
+for example because media permission is not granted, the original background stays visible
+and Dim can still darken it.
+
+### Select multiple apps
+
+Under **Settings → App page → Select multiple apps**, turn the menu action on or off.
+It defaults to on. With editing unlocked, long-press an app in the App page or a drawer folder and choose
+**Select multiple**. If shortcuts appear first, open the gear menu. The picker checks the
+pressed app and lists visible apps across categories and folders. Tap **Actions** after
+checking the icons you want.
+
+- **Add to Home** copies icons to the current Home page. If the whole selection will not fit, no icons are added.
+- **Move to folder** and **New folder** move the selected apps within the drawer. **Move to category** takes them out of their current folders.
+- **Hide** asks for confirmation. **Uninstall** opens one Android prompt per package. It works only when every selected app is in the current profile and none is Smart Launcher; otherwise it shows a message asking you to adjust the selection. Cancel a prompt to stop the queue.
+
 ### Auto-lock home screen editing
 
 Select the optional patch in Morphe to enable auto-lock by default.
@@ -116,13 +147,15 @@ from switching a 4×1 stack to the compact layout. Resizing the stack to 1×1 st
 ### Smart Launcher version support
 
 Smart Launcher 6.6 build 034 (universal APK, version code 660340) is the only supported version.
-**Auto-lock home screen editing**, **Enable Pro**, **Fix Galaxy Buds3 Pro widget**, and
-**True app hiding** are supported.
+Start with the original APK when changing the patch selection. Morphe can retain extension
+classes from an earlier bundle when re-patching an APK.
 
-**Re-signed copies.** The patches include the shared signature-check bypass. Morphe
-applied each patch separately and all four together to the stock build 034 APK with
-strict fingerprint validation, and re-patching the UI patches made no further DEX
-changes. Build 034 startup and in-app behavior remain unverified on a device or emulator.
+**Re-signed copies.** The patches include the shared signature-check bypass.
+Morphe applied the two new patches separately, together and with the other UI patches
+using strict fingerprint validation. Reapplying that set made no further method changes.
+The two new features were tested in Waydroid on Android 13, including startup, settings,
+background changes and bulk actions. Check them on your phone before using the build as
+your daily Home app.
 
 ### Icon Pack Studio
 
@@ -201,7 +234,7 @@ credentials (`gpr.user` / `gpr.key`, or `GITHUB_ACTOR` / `GITHUB_TOKEN` with rea
 GitHub Actions uses the template's repository-scoped token. Keep personal credentials out of this repository.
 
 ```sh
-./gradlew :patches:test :extensions:smartlauncher:widgetTest :patches:buildAndroid
+./gradlew :patches:test :extensions:smartlauncher:widgetTest :extensions:smartlauncher:appPageTest :patches:buildAndroid
 ```
 
 The bundle is `patches/build/libs/patches-<version>.mpp`. Apply it with Morphe Desktop/Manager.
