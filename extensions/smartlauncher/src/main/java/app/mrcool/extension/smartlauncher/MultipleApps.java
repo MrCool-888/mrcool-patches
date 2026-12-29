@@ -4,24 +4,29 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Fragment;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
+import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.CheckedTextView;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.view.View;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.Switch;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.WeakHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -31,17 +36,38 @@ import static app.mrcool.extension.smartlauncher.DrawerRepository.checkUnlocked;
 
 public final class MultipleApps {
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
-    public final Object popup;
+    private static final WeakHashMap<View, Integer> icons = new WeakHashMap<>();
+    private static WeakReference<MultipleApps> current = new WeakReference<>(null);
+    private final LinkedHashSet<Integer> selected = new LinkedHashSet<>();
     private final Activity activity;
+    private final View drawer;
     private final Object home;
-    private final int pressed;
+    private final LinearLayout bar;
+    private final TextView count;
     private DrawerRepository repository;
 
-    public MultipleApps(Activity activity, Object popup, Object home, int pressed) {
+    private MultipleApps(Activity activity, View drawer, Object home) {
         this.activity = activity;
-        this.popup = popup;
+        this.drawer = drawer;
         this.home = home;
-        this.pressed = pressed;
+        bar = new LinearLayout(activity);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(0xff20252b);
+        bar.setClickable(true);
+        Button cancel = new Button(activity);
+        cancel.setText(android.R.string.cancel);
+        cancel.setTextColor(0xffffffff);
+        cancel.setOnClickListener(v -> finish());
+        bar.addView(cancel);
+        count = new TextView(activity);
+        count.setGravity(Gravity.CENTER);
+        count.setTextColor(0xffffffff);
+        bar.addView(count, new LinearLayout.LayoutParams(0, -2, 1));
+        Button actions = new Button(activity);
+        actions.setText("Actions");
+        actions.setTextColor(0xffffffff);
+        actions.setOnClickListener(v -> showActions());
+        bar.addView(actions);
     }
 
     private static final String ENABLED = "multipleAppsEnabled";
@@ -71,11 +97,12 @@ public final class MultipleApps {
 
         public void open() {
             Switch toggle = new Switch(context);
-            toggle.setText("Show Select multiple in the app menu");
+            toggle.setText("Long-press an app to start selecting");
             toggle.setChecked(enabled(context));
             int pad = Math.round(20 * context.getResources().getDisplayMetrics().density);
             toggle.setPadding(pad, pad, pad, pad);
             new AlertDialog.Builder(context).setTitle("Select multiple apps")
+                    .setMessage("Tap more apps in the drawer or a folder, then tap Actions. Turn this off to restore the usual long-press menu.")
                     .setView(toggle).setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok, (dialog, which) ->
                             preferences(context).edit().putBoolean(ENABLED, toggle.isChecked()).apply())
@@ -112,73 +139,104 @@ public final class MultipleApps {
         Toast.makeText(activity, text, Toast.LENGTH_LONG).show();
     }
 
-    public void open() {
-        execute(() -> repository = new DrawerRepository(home), this::select);
+    public static void bind(View icon, int id) {
+        icons.put(icon, id);
+        mark(icon, id);
     }
 
-    private void select() {
-        List<App> apps = repository.apps;
-        if (apps.isEmpty()) {
-            message("No visible apps available.");
-            return;
+    private static final class Ring extends GradientDrawable {}
+
+    private static void mark(View icon, int id) {
+        MultipleApps session = current.get();
+        boolean checked = session != null && session.selected.contains(id);
+        if (checked && icon.getForeground() == null) {
+            float dp = icon.getResources().getDisplayMetrics().density;
+            Ring ring = new Ring();
+            ring.setCornerRadius(12 * dp);
+            ring.setColor(0x4049aaff);
+            ring.setStroke(Math.round(2 * dp), 0xff65baff);
+            icon.setForeground(ring);
+            icon.setStateDescription("Selected");
+        } else if (!checked && icon.getForeground() instanceof Ring) {
+            icon.setForeground(null);
+            icon.setStateDescription(null);
         }
-        ListView list = new ListView(activity);
-        list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-        int size = Math.round(36 * activity.getResources().getDisplayMetrics().density);
-        list.setAdapter(new ArrayAdapter<App>(activity, android.R.layout.simple_list_item_multiple_choice, apps) {
-            @Override public View getView(int position, View recycled, ViewGroup parent) {
-                CheckedTextView row = (CheckedTextView) super.getView(position, recycled, parent);
-                App app = apps.get(position);
-                String label = app.label;
-                for (App folder : repository.folders) {
-                    if (app.parent != null && folder.id == app.parent) label += "  ·  " + folder.label;
-                }
-                if (LockedAppAction.currentPackage(app.pkg, app.profile) == null) label += "  ·  Other profile";
-                row.setText(label);
-                Drawable icon;
-                try {
-                    icon = activity.getPackageManager().getApplicationIcon(app.pkg);
-                } catch (android.content.pm.PackageManager.NameNotFoundException missing) {
-                    icon = activity.getPackageManager().getDefaultActivityIcon();
-                }
-                icon.setBounds(0, 0, size, size);
-                row.setCompoundDrawablesRelative(icon, null, null, null);
-                row.setCompoundDrawablePadding(size / 3);
-                return row;
-            }
-        });
-        for (int i = 0; i < apps.size(); i++) {
-            if (apps.get(i).id == pressed) {
-                list.setItemChecked(i, true);
-                list.setSelection(i);
-                break;
-            }
+    }
+
+    public static boolean hold(View drawer, int id) {
+        if (tap(drawer, id)) return true;
+        Context context = drawer.getContext();
+        if (!enabled(context)) return false;
+        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+            context = ((ContextWrapper) context).getBaseContext();
         }
-        AlertDialog picker = new AlertDialog.Builder(activity).setTitle("Select multiple")
-                .setView(list).setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Actions", null).show();
-        Runnable count = () -> {
-            int n = list.getCheckedItemCount();
-            picker.setTitle(n + " selected");
-            picker.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(n > 0);
-        };
-        count.run();
-        list.setOnItemClickListener((parent, view, position, id) -> count.run());
-        picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            ArrayList<App> selection = new ArrayList<>();
-            for (int i = 0; i < apps.size(); i++) if (list.isItemChecked(i)) selection.add(apps.get(i));
-            if (!selection.isEmpty()) actions(picker, selection);
+        if (!(context instanceof Activity)) return false;
+        try {
+            checkUnlocked(context);
+            Object home = Launcher034.field(context, "p0");
+            MultipleApps session = new MultipleApps((Activity) context, drawer, home);
+            session.selected.add(id);
+            FrameLayout content = session.activity.findViewById(android.R.id.content);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -2);
+            params.topMargin = drawer.getRootWindowInsets().getSystemWindowInsetTop();
+            content.addView(session.bar, params);
+            current = new WeakReference<>(session);
+            session.update();
+            return true;
+        } catch (IllegalStateException locked) {
+            Toast.makeText(context, locked.getMessage(), Toast.LENGTH_SHORT).show();
+            return false;
+        } catch (ReflectiveOperationException failure) {
+            Log.w("MultipleApps", "Home repository unavailable", failure);
+            return false;
+        }
+    }
+
+    public static boolean tap(View drawer, int id) {
+        MultipleApps session = current.get();
+        if (session == null || session.drawer != drawer) return false;
+        if (!session.selected.add(id)) session.selected.remove(id);
+        if (session.selected.isEmpty()) session.finish();
+        else session.update();
+        return true;
+    }
+
+    public static void progress(View drawer, float fraction) {
+        MultipleApps session = current.get();
+        if (fraction <= 0 && session != null && session.drawer == drawer) session.finish();
+    }
+
+    private void update() {
+        count.setText(selected.size() + " selected");
+        icons.forEach(MultipleApps::mark);
+    }
+
+    private void finish() {
+        if (current.get() != this) return;
+        current.clear();
+        ((ViewGroup) bar.getParent()).removeView(bar);
+        icons.forEach(MultipleApps::mark);
+    }
+
+    private void showActions() {
+        LinkedHashSet<Integer> ids = new LinkedHashSet<>(selected);
+        execute(() -> repository = new DrawerRepository(home), () -> {
+            if (current.get() != this || !selected.equals(ids)) return;
+            List<App> apps = new ArrayList<>();
+            for (App app : repository.apps) if (ids.contains(app.id)) apps.add(app);
+            if (apps.size() == ids.size()) actions(apps);
+            else message("The app list changed. Select the apps again.");
         });
     }
 
-    private void actions(AlertDialog picker, List<App> apps) {
+    private void actions(List<App> apps) {
         String[] choices = {"Add to Home", "Move to folder", "New folder", "Move to category", "Hide", "Uninstall"};
         new AlertDialog.Builder(activity).setTitle(apps.size() + " selected").setItems(choices, (dialog, which) -> {
             switch (which) {
                 case 0:
                     try {
                         List<Object> slots = DrawerRepository.placements(activity, apps.size());
-                        apply(picker, () -> repository.addToHome(activity, apps, slots), "Added to Home");
+                        apply(() -> repository.addToHome(activity, apps, slots), "Added to Home");
                     } catch (IllegalStateException full) {
                         message(full.getMessage());
                     } catch (ReflectiveOperationException | RuntimeException failure) {
@@ -195,7 +253,7 @@ public final class MultipleApps {
                     String[] names = new String[folders.size()];
                     for (int i = 0; i < names.length; i++) names[i] = folders.get(i).label;
                     new AlertDialog.Builder(activity).setTitle("Move to folder").setItems(names, (d, index) ->
-                            apply(picker, () -> repository.move(apps, folders.get(index).id), "Moved to folder")).show();
+                            apply(() -> repository.move(apps, folders.get(index).id), "Moved to folder")).show();
                     break;
                 case 2:
                     EditText input = new EditText(activity);
@@ -206,13 +264,13 @@ public final class MultipleApps {
                             .setPositiveButton("Create", (d, i) -> {
                                 String name = input.getText().toString().trim();
                                 if (name.isEmpty()) message("Enter a folder name.");
-                                else apply(picker, () -> repository.newFolder(apps, name), "Folder created");
+                                else apply(() -> repository.newFolder(apps, name), "Folder created");
                             }).show();
                     break;
                 case 3:
                     List<String[]> targets = new ArrayList<>();
                     execute(() -> targets.addAll(repository.categories()), () -> {
-                        if (!picker.isShowing()) return;
+                        if (current.get() != this) return;
                         if (targets.isEmpty()) {
                             message("No enabled categories.");
                             return;
@@ -220,7 +278,7 @@ public final class MultipleApps {
                         String[] labels = new String[targets.size()];
                         for (int i = 0; i < labels.length; i++) labels[i] = targets.get(i)[1];
                         new AlertDialog.Builder(activity).setTitle("Move to category").setItems(labels, (d, index) ->
-                                apply(picker, () -> repository.categorize(activity, apps, targets.get(index)[0]),
+                                apply(() -> repository.categorize(activity, apps, targets.get(index)[0]),
                                         "Category updated")).show();
                     });
                     break;
@@ -228,18 +286,18 @@ public final class MultipleApps {
                     new AlertDialog.Builder(activity).setTitle("Hide " + apps.size() + " selected apps?")
                             .setNegativeButton(android.R.string.cancel, null)
                             .setPositiveButton("Hide", (d, i) ->
-                                    apply(picker, () -> repository.hide(apps), "Apps hidden")).show();
+                                    apply(() -> repository.hide(apps), "Apps hidden")).show();
                     break;
                 case 5:
-                    uninstall(picker, apps);
+                    uninstall(apps);
                     break;
             }
         }).show();
     }
 
-    private void apply(AlertDialog picker, Operation operation, String result) {
-        if (!picker.isShowing()) return;
-        picker.dismiss();
+    private void apply(Operation operation, String result) {
+        if (current.get() != this) return;
+        finish();
         execute(operation, () -> message(result));
     }
 
@@ -255,7 +313,7 @@ public final class MultipleApps {
         return new ArrayList<>(packages);
     }
 
-    private void uninstall(AlertDialog picker, List<App> apps) {
+    private void uninstall(List<App> apps) {
         ArrayList<String> packages;
         try {
             packages = uninstallPackages(apps, activity.getPackageName());
@@ -267,7 +325,7 @@ public final class MultipleApps {
                 .setMessage("Android will ask about each package separately. Cancel a prompt to stop.")
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton("Continue", (d, i) -> {
-                    picker.dismiss();
+                    finish();
                     Bundle args = new Bundle();
                     args.putStringArrayList("packages", packages);
                     UninstallQueue queue = new UninstallQueue();

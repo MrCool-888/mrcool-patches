@@ -108,17 +108,16 @@ page uses Smart Launcher's wallpaper with a black overlay in place of the theme'
 **Blur radius** blurs Smart Launcher's wallpaper. With a blurred wallpaper theme it keeps
 the theme tint when Dim is off. With a flat or gradient theme, Blur replaces the theme
 background with the blurred wallpaper; radius zero shows the unblurred wallpaper.
-Blur needs Smart Launcher to read your wallpaper. If the wallpaper image is unavailable,
-for example because media permission is not granted, the original background stays visible
-and Dim can still darken it.
+Blur uses Smart Launcher's wallpaper. If Android blocks wallpaper access, tap **Choose wallpaper image**
+in the same dialog to pick the image for Blur. **Use system wallpaper** clears that choice.
+If no image is available, the App page shows your wallpaper without blur, and Dim can still darken it.
 
 ### Select multiple apps
 
-Under **Settings → App page → Select multiple apps**, turn the menu action on or off.
-It defaults to on. With editing unlocked, long-press an app in the App page or a drawer folder and choose
-**Select multiple**. If shortcuts appear first, open the gear menu. The picker checks the
-pressed app and lists visible apps across categories and folders. Tap **Actions** after
-checking the icons you want.
+Under **Settings → App page → Select multiple apps**, turn long-press selection on or off.
+It defaults to on. With editing unlocked, long-press an app in the App page or a drawer folder
+to start selecting. The pressed app is marked. Tap more icons to add or remove them, then tap
+**Actions** in the bar at the top. Turn the switch off to restore the usual long-press menu.
 
 - **Add to Home** copies icons to the current Home page. If the whole selection will not fit, no icons are added.
 - **Move to folder** and **New folder** move the selected apps within the drawer. **Move to category** takes them out of their current folders.

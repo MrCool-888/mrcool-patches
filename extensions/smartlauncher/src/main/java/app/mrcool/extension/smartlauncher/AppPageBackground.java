@@ -1,24 +1,34 @@
 package app.mrcool.extension.smartlauncher;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Fragment;
 import android.app.WallpaperManager;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ImageDecoder;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 
+import android.widget.Toast;
+
+import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +52,7 @@ public final class AppPageBackground {
     private static Paint source;
     private static Bitmap background;
     private static int generation;
-    private static boolean overlay;
+    private static boolean warned;
     private static Context appContext;
 
     public static void panel(int id, View view, Object style) {
@@ -71,6 +81,7 @@ public final class AppPageBackground {
         boolean enabled = prefs.getBoolean("backgroundEnabled", true);
         dim = enabled && prefs.getBoolean("dimOverride", false) ? prefs.getInt("dim", 40) : -1;
         blur = enabled && prefs.getBoolean("blurOverride", false) ? prefs.getInt("blur", 25) : -1;
+        warned = false;
         generation++;
         background = null;
         source = null;
@@ -90,12 +101,13 @@ public final class AppPageBackground {
             int token = ++generation;
             int radius = blur;
             boolean keepTint = dim < 0;
-            renderer.execute(() -> render(theme, drawable, radius, keepTint, token));
+            String image = prefs.getString("drawerImage", null);
+            renderer.execute(() -> render(theme, drawable, radius, keepTint, token, image));
         }
-        if (background == null || background.isRecycled()) {
-            canvas.drawPaint(stock);
-        } else {
-            if (!overlay && stock.getAlpha() > Math.round(255 * progress)) canvas.drawPaint(stock);
+        // Leave the live wallpaper visible under the scrim even if Android
+        // denies bitmap access. An opaque stock panel would hide it completely.
+        if (background != null && !background.isRecycled()) {
+            if (stock.getAlpha() > Math.round(255 * progress)) canvas.drawPaint(stock);
             float w = background.getWidth(), h = background.getHeight();
             float scale = Math.max(canvas.getWidth() / w, canvas.getHeight() / h);
             float x = (canvas.getWidth() - w * scale) / 2f;
@@ -103,22 +115,22 @@ public final class AppPageBackground {
             bounds.set(x, y, x + w * scale, y + h * scale);
             paint.setAlpha(Math.round(255 * progress));
             canvas.drawBitmap(background, null, bounds, paint);
-            // Flat and gradient themes store their tint in the stock shader.
-            if (overlay) canvas.drawPaint(stock);
         }
         if (dim > 0) canvas.drawColor(Math.round(255f * dim / 100f * progress) << 24);
     }
 
-    private static void render(Object theme, Drawable drawable, int radius, boolean keepTint, int token) {
+    private static void render(Object theme, Drawable drawable, int radius, boolean keepTint, int token, String image) {
         try {
-            boolean blurOn = radius >= 0;
-            Bitmap original = (Bitmap) field(theme, "n");
+            Bitmap original = image == null ? (Bitmap) field(theme, "n") : readImage(Uri.parse(image));
             if (original == null || original.isRecycled()) {
                 original = wallpaper();
                 Log.i("AppPageBackground", "Theme wallpaper missing; "
                         + (original != null ? "using system wallpaper" : "system wallpaper unavailable"));
             }
-            if (original == null || original.isRecycled()) return;
+            if (original == null || original.isRecycled()) {
+                if (radius > 0) unavailable(token);
+                return;
+            }
             Object style = field(drawable, "d");
             boolean blurred = type("scc").isInstance(style);
             if (radius < 0) radius = blurred ? (int) get(style, "e") : 0;
@@ -131,18 +143,34 @@ public final class AppPageBackground {
                 call(type("hta"), "s", new Class<?>[]{Bitmap.class, int.class, int.class, type("lcc")},
                         layer, get(style, "b"), get(style, "c"), get(style, "d"));
             }
-            // With Blur off, flat and gradient themes keep the stock shader over the layer.
-            // With Blur on (including radius zero), the wallpaper layer replaces that theme background.
-            boolean useOverlay = keepTint && !blurred && !blurOn;
             main.post(() -> {
                 if (token != generation) return;
-                overlay = useOverlay;
                 background = layer;
                 drawable.invalidateSelf();
             });
-        } catch (ReflectiveOperationException | RuntimeException failure) {
-            Log.w("AppPageBackground", "Using the original panel paint", failure);
+        } catch (IOException | ReflectiveOperationException | RuntimeException failure) {
+            Log.w("AppPageBackground", "Could not render the drawer image", failure);
+            unavailable(token);
         }
+    }
+
+    private static void unavailable(int token) {
+        main.post(() -> {
+            if (token != generation || warned) return;
+            warned = true;
+            Toast.makeText(appContext, "Cannot read wallpaper. Choose an image in App page background to use Blur.",
+                    Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private static Bitmap readImage(Uri uri) throws IOException {
+        ImageDecoder.Source source = ImageDecoder.createSource(appContext.getContentResolver(), uri);
+        return ImageDecoder.decodeBitmap(source, (decoder, info, input) -> {
+            int w = info.getSize().getWidth(), h = info.getSize().getHeight();
+            float scale = Math.min(1f, 2560f / Math.max(w, h));
+            decoder.setTargetSize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+            decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+        });
     }
 
     // Some devices do not expose the launcher's cached wallpaper bitmap to the theme.
@@ -164,7 +192,7 @@ public final class AppPageBackground {
             wallpaper.setBounds(0, 0, width, height);
             wallpaper.draw(canvas);
             return bitmap;
-        } catch (Throwable failure) {
+        } catch (RuntimeException failure) {
             Log.w("AppPageBackground", "Cannot read system wallpaper", failure);
             return null;
         }
@@ -178,8 +206,72 @@ public final class AppPageBackground {
         return rows;
     }
 
+    public static final class ImagePicker extends Fragment {
+        private SettingsAction owner;
+
+        @Override public void onActivityResult(int request, int result, Intent data) {
+            if (result == Activity.RESULT_OK && data != null && data.getData() != null && owner != null) {
+                owner.image = data.getData();
+                owner.updateImageButton();
+            }
+            getFragmentManager().beginTransaction().remove(this).commitAllowingStateLoss();
+        }
+    }
+
     public static final class SettingsAction {
         private final Context context;
+        private Uri image;
+        private Button choose;
+
+        private void updateImageButton() {
+            choose.setText(image == null ? "Choose wallpaper image" : "Use system wallpaper");
+        }
+
+        private void chooseImage() {
+            if (image != null) {
+                image = null;
+                updateImageButton();
+                return;
+            }
+            Context host = context;
+            while (host instanceof ContextWrapper && !(host instanceof Activity)) {
+                host = ((ContextWrapper) host).getBaseContext();
+            }
+            if (!(host instanceof Activity)) return;
+            ImagePicker picker = new ImagePicker();
+            picker.owner = this;
+            ((Activity) host).getFragmentManager().beginTransaction().add(picker, "drawerImage").commitNow();
+            try {
+                picker.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 1);
+            } catch (android.content.ActivityNotFoundException unavailable) {
+                picker.getFragmentManager().beginTransaction().remove(picker).commit();
+                Toast.makeText(context, "No image picker available.", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private void save(SharedPreferences.Editor changes) {
+            String previous = prefs.getString("drawerImage", null);
+            String next = image == null ? null : image.toString();
+            if (!java.util.Objects.equals(previous, next)) {
+                try {
+                    if (image != null) context.getContentResolver().takePersistableUriPermission(
+                            image, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    changes.putString("drawerImage", next);
+                } catch (SecurityException denied) {
+                    Toast.makeText(context, "Cannot keep access to this image. Choose a local file.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (previous != null) {
+                    try {
+                        context.getContentResolver().releasePersistableUriPermission(
+                                Uri.parse(previous), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (SecurityException ignored) { /* The provider already revoked access. */ }
+                }
+            }
+            changes.apply();
+            refresh();
+        }
 
         public SettingsAction(Context context) {
             this.context = context;
@@ -187,6 +279,9 @@ public final class AppPageBackground {
 
         public void open() {
             prefs = context.getSharedPreferences("mrcool_drawer", Context.MODE_PRIVATE);
+            appContext = context.getApplicationContext();
+            String saved = prefs.getString("drawerImage", null);
+            image = saved == null ? null : Uri.parse(saved);
             LinearLayout content = new LinearLayout(context);
             content.setOrientation(LinearLayout.VERTICAL);
             int pad = Math.round(20 * context.getResources().getDisplayMetrics().density);
@@ -206,15 +301,16 @@ public final class AppPageBackground {
             });
             slider(controls, changes, "dim", "Dim", "%", 40);
             slider(controls, changes, "blur", "Blur radius", "", 25);
+            choose = new Button(context);
+            updateImageButton();
+            choose.setOnClickListener(v -> chooseImage());
+            controls.addView(choose);
             ScrollView scroll = new ScrollView(context);
             scroll.addView(content);
             new AlertDialog.Builder(context).setTitle("App page background")
-                    .setMessage("Turn off the custom background to use the launcher theme and keep your settings. Blur also needs Smart Launcher to read your wallpaper. If Blur does not change the background, allow Photos and media or All files access for Smart Launcher in Android settings.")
+                    .setMessage("Enable Dim or Blur below. If Android blocks wallpaper access, choose the same image here for Blur. Home stays unchanged.")
                     .setView(scroll).setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                        changes.apply();
-                        refresh();
-                    }).show();
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> save(changes)).show();
         }
 
         private void slider(LinearLayout parent, SharedPreferences.Editor changes, String key,
