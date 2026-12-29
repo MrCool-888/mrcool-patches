@@ -1,12 +1,14 @@
 package app.mrcool.extension.smartlauncher;
 
 import android.app.AlertDialog;
+import android.app.WallpaperManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -41,10 +43,12 @@ public final class AppPageBackground {
     private static Bitmap background;
     private static int generation;
     private static boolean overlay;
+    private static Context appContext;
 
     public static void panel(int id, View view, Object style) {
         if (id != 20) return;
         drawers.put(style, true);
+        appContext = view.getContext().getApplicationContext();
         prefs = view.getContext().getSharedPreferences("mrcool_drawer", Context.MODE_PRIVATE);
         refresh();
     }
@@ -107,7 +111,13 @@ public final class AppPageBackground {
 
     private static void render(Object theme, Drawable drawable, int radius, boolean keepTint, int token) {
         try {
+            boolean blurOn = radius >= 0;
             Bitmap original = (Bitmap) field(theme, "n");
+            if (original == null || original.isRecycled()) {
+                original = wallpaper();
+                Log.i("AppPageBackground", "Theme wallpaper missing; "
+                        + (original != null ? "using system wallpaper" : "system wallpaper unavailable"));
+            }
             if (original == null || original.isRecycled()) return;
             Object style = field(drawable, "d");
             boolean blurred = type("scc").isInstance(style);
@@ -121,9 +131,9 @@ public final class AppPageBackground {
                 call(type("hta"), "s", new Class<?>[]{Bitmap.class, int.class, int.class, type("lcc")},
                         layer, get(style, "b"), get(style, "c"), get(style, "d"));
             }
-            // On flat and gradient themes the stock shader covers the layer.
-            // A blur override above zero replaces that theme background with the blurred wallpaper.
-            boolean useOverlay = keepTint && !blurred && radius <= 0;
+            // With Blur off, flat and gradient themes keep the stock shader over the layer.
+            // With Blur on (including radius zero), the wallpaper layer replaces that theme background.
+            boolean useOverlay = keepTint && !blurred && !blurOn;
             main.post(() -> {
                 if (token != generation) return;
                 overlay = useOverlay;
@@ -132,6 +142,31 @@ public final class AppPageBackground {
             });
         } catch (ReflectiveOperationException | RuntimeException failure) {
             Log.w("AppPageBackground", "Using the original panel paint", failure);
+        }
+    }
+
+    // Some devices do not expose the launcher's cached wallpaper bitmap to the theme.
+    // Try the platform wallpaper before leaving the stock background in place.
+    private static Bitmap wallpaper() {
+        if (appContext == null) return null;
+        try {
+            Drawable wallpaper = WallpaperManager.getInstance(appContext).getDrawable();
+            if (wallpaper == null) return null;
+            if (wallpaper instanceof BitmapDrawable) {
+                Bitmap bitmap = ((BitmapDrawable) wallpaper).getBitmap();
+                if (bitmap != null && !bitmap.isRecycled()) return bitmap;
+            }
+            int width = wallpaper.getIntrinsicWidth();
+            int height = wallpaper.getIntrinsicHeight();
+            if (width <= 0 || height <= 0) return null;
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            wallpaper.setBounds(0, 0, width, height);
+            wallpaper.draw(canvas);
+            return bitmap;
+        } catch (Throwable failure) {
+            Log.w("AppPageBackground", "Cannot read system wallpaper", failure);
+            return null;
         }
     }
 
