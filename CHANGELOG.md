@@ -1,3 +1,9 @@
+## [1.14.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.4...v1.14.0-dev.5) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** show wallpaper with Blur on and load fallback wallpaper ([8c673b8](https://github.com/MrCool-888/mrcool-patches/commit/8c673b8304214f2252d92cf016bf429dd8f472ba))
+
 ## [1.14.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.3...v1.14.0-dev.4) (2026-12-29)
 
 ### 🐛 Bug Fixes
