@@ -144,6 +144,8 @@ Select **Classic reply menu** in Morphe to add two switches under **OpenBubbles 
 **Reverse swipe-to-reply** makes incoming messages swipe left and outgoing messages swipe right, with either reply view.
 Both switches default to on. Tap **Restart OpenBubbles** after changing either switch.
 
+The patch also keeps the cursor steady while typing. If Android cancels the keyboard session, tap the message field to reconnect without reopening the chat or losing your draft.
+
 #### RCS chat controls
 
 Tap a chat’s name and choose **Conversation → Archive chat** to hide it in OpenBubbles and on the watch. Restore it from **Settings → Morphe patches → Archived chats**. This archive is local to OpenBubbles. It preserves history and leaves the Google Messages archive and notification settings alone.

@@ -2,6 +2,8 @@ package com.openbubbles.wear.patches
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -10,6 +12,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction35c
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction3rc
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
@@ -52,6 +55,7 @@ val classicReplyMenuPatch = bytecodePatch(
 }
 
 private fun BytecodePatchContext.addClassicReplyHooks() {
+    recoverComposerInput()
     val bind = hook("bindComposer", listOf(MUTABLE_STATE, COMPOSER_STATE), "V")
     val select = hook("replyCallback", listOf(FUNCTION1, REACTION_TARGET, MUTABLE_STATE, COMPOSER), FUNCTION1)
     val swipe = hook("swipeCallback", listOf(FUNCTION1, MUTABLE_STATE, COMPOSER), FUNCTION1)
@@ -225,6 +229,47 @@ private fun BytecodePatchContext.addClassicReplyHooks() {
     send.addInstructions(content.index, """
         invoke-static {v14, v6}, $replyTo
         move-result-object v6
+    """.trimIndent())
+}
+
+/** Build 309 keeps the last session Job after cancellation. Reuse the native
+ * no-session path on tap so Compose reconnects the IME without resetting the draft.
+ */
+private fun BytecodePatchContext.recoverComposerInput() {
+    val node = "Landroidx/compose/foundation/text/input/internal/TextFieldDecoratorModifierNode"
+    val tap = mutableClassDefBy("${node}\$pointerInputNode\$1\$1\$1\$2;").methods.single {
+        it.name == "invokeSuspend\$lambda\$0"
+    }
+    val code = tap.implementation!!.instructions
+    fun referenceAt(index: Int) = (code.getOrNull(index) as? ReferenceInstruction)?.reference.toString()
+    if (referenceAt(0) != "$node;->access\$getInputSessionJob\$p($node;)Lkotlinx/coroutines/Job;" ||
+        code[1].opcode != Opcode.MOVE_RESULT_OBJECT || (code[1] as OneRegisterInstruction).registerA != 0 ||
+        code[2].opcode != Opcode.IF_EQZ || (code[2] as OneRegisterInstruction).registerA != 0 ||
+        referenceAt(8) != "$node;->access\$startInputSession($node;Z)V") {
+        throw PatchException("Unexpected text field session check")
+    }
+    // The existing null branch still handles an absent Job. Only check live references.
+    tap.addInstructionsWithLabels(3, """
+        invoke-interface {v0}, Lkotlinx/coroutines/Job;->isActive()Z
+        move-result v0
+        if-eqz v0, :restart
+    """.trimIndent(), ExternalLabel("restart", code[7]))
+
+    // Limit the steady caret to the message field, including its recompositions.
+    val field = mutableClassDefBy(COMPOSER_BAR).methods.single { it.name == "StyledMessageTextField-GHTll3U" }
+    val basic = field.callTo("Landroidx/compose/foundation/text/BasicTextFieldKt;", "BasicTextField", Opcode.INVOKE_STATIC_RANGE)
+    if (basic.start != 12 || basic.count != 19 || basic.method.parameterTypes[15] != COMPOSER) {
+        throw PatchException("Unexpected message field composer register")
+    }
+    field.addInstructions(basic.index + 1, "invoke-interface/range {v27 .. v27}, $COMPOSER->endProvider()V")
+    field.addInstructions(basic.index, """
+        invoke-static {}, Landroidx/compose/ui/platform/CompositionLocalsKt;->getLocalCursorBlinkEnabled()Landroidx/compose/runtime/ProvidableCompositionLocal;
+        move-result-object v0
+        sget-object v1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+        invoke-virtual {v0, v1}, Landroidx/compose/runtime/ProvidableCompositionLocal;->provides(Ljava/lang/Object;)Landroidx/compose/runtime/ProvidedValue;
+        move-result-object v1
+        move-object/from16 v0, v27
+        invoke-interface {v0, v1}, $COMPOSER->startProvider(Landroidx/compose/runtime/ProvidedValue;)V
     """.trimIndent())
 }
 
