@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.14.0-dev.7",
+  "version": "1.14.0-dev.8",
   "patches": [
     {
       "name": "App page background",
@@ -301,7 +301,7 @@
     },
     {
       "name": "Select multiple apps",
-      "description": "Long-press an app in the App page or a drawer folder to add apps to Home, move, hide or uninstall them together.",
+      "description": "Long-press an app, then tap more icons in the App page or a folder to act on them together.",
       "default": true,
       "category": null,
       "compatiblePackages": [

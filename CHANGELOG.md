@@ -1,3 +1,9 @@
+## [1.14.0-dev.8](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.7...v1.14.0-dev.8) (2026-12-29)
+
+### ✨ New Features
+
+* **SmartLauncher:** add custom App page wallpaper and direct multi-select ([52862f3](https://github.com/MrCool-888/mrcool-patches/commit/52862f3511f08de4632f3e16aa13f143b9d2d985)), closes [#39](https://github.com/MrCool-888/mrcool-patches/issues/39) [#40](https://github.com/MrCool-888/mrcool-patches/issues/40)
+
 ## [1.14.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.6...v1.14.0-dev.7) (2026-12-29)
 
 ### 🐛 Bug Fixes
