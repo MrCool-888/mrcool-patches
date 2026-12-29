@@ -121,11 +121,12 @@ public final class AppPageBackground {
                 call(type("hta"), "s", new Class<?>[]{Bitmap.class, int.class, int.class, type("lcc")},
                         layer, get(style, "b"), get(style, "c"), get(style, "d"));
             }
+            // On flat and gradient themes the stock shader covers the layer.
+            // A blur override above zero replaces that theme background with the blurred wallpaper.
+            boolean useOverlay = keepTint && !blurred && radius <= 0;
             main.post(() -> {
                 if (token != generation) return;
-                // On flat and gradient themes the stock shader covers the layer.
-                // A blur override above zero replaces that theme background with the blurred wallpaper.
-                overlay = keepTint && !blurred && radius <= 0;
+                overlay = useOverlay;
                 background = layer;
                 drawable.invalidateSelf();
             });
