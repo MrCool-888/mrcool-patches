@@ -114,7 +114,9 @@ public final class RcsChats {
     public static ProvidedValue<?>[] messageValues(ProvidableCompositionLocal<Boolean> sms,
             Boolean isSms, Message message) {
         boolean rcs = false;
-        if (message instanceof GoogleMessage && Boolean.TRUE.equals(message.isFromMe())) {
+        // Our reaction badge can sit on an incoming message. Transport belongs to the
+        // row, while the native bubble fill still decides which direction gets an accent.
+        if (message instanceof GoogleMessage) {
             GoogleMessage google = (GoogleMessage) message;
             GmTransport transport = google.getTransport$local_ob_backend_release();
             if (transport != null) {
@@ -133,12 +135,26 @@ public final class RcsChats {
         return sms && (application == null || PatchSettings.rcsBubbleColor(application) != PatchSettings.FOLLOW_THEME);
     }
 
-    // Only called on the outgoing SMS-family fill path. Compose packs sRGB in the high word.
-    public static long bubbleColor(long original, Composer composer) {
+    private static int selectedColor(Composer composer) {
         Boolean rcs = composer.consume(RCS);
         if (rcs == null) rcs = isRcs(currentChat(composer));
-        if (!rcs || application == null) return original;
-        int argb = PatchSettings.rcsBubbleColor(application);
+        return rcs && application != null ? PatchSettings.rcsBubbleColor(application) : 0;
+    }
+
+    // Only the user's badge and selected picker item use this accent. Keep the
+    // host's neutral backgrounds and unrelated accents (such as audio) intact.
+    public static long reactionAccent(Composer composer, int flags) {
+        int color = selectedColor(composer);
+        if (color == 0) return MessagingThemeKt.getOwnAccentColor(composer, flags);
+        if (color == PatchSettings.FOLLOW_THEME) {
+            return MessagingThemeKt.bubbleFillColor(true, true, composer, 0, 0);
+        }
+        return ((long) color) << 32;
+    }
+
+    // Compose packs sRGB in the high word.
+    public static long bubbleColor(long original, Composer composer) {
+        int argb = selectedColor(composer);
         return argb == 0 || argb == PatchSettings.FOLLOW_THEME ? original : ((long) argb) << 32;
     }
 

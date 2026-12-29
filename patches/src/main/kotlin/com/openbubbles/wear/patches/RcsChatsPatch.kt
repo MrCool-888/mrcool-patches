@@ -321,6 +321,16 @@ private fun BytecodePatchContext.addRcsColorHooks() {
     row("MessageList\$lambda\$72\$0\$3\$0\$6", 7, 9, 10, 2, 0, 3, 1)
     row("ThreadOverlay\$lambda\$39\$1\$1\$0\$1", 11, 0, 1, 0, 1, 4, 2)
 
+    fun reactionAccent(name: String, composer: Int, flags: Int) {
+        val method = screen.methods.single { it.name == name }
+        val accent = method.refs("$THEME->getOwnAccentColor($COMPOSER" + "I)J").single()
+        method.call(accent, Opcode.INVOKE_STATIC, composer, flags)
+        method.replaceInstruction(accent, "invoke-static {v$composer, v$flags}, " +
+            "$RCS->reactionAccent($COMPOSER" + "I)J")
+    }
+    reactionAccent("ReactionBadges", 5, 2)
+    reactionAccent("ReactionOverlay\$lambda\$62\$21", 10, 14)
+
     val fill = mutableClassDefBy(THEME).methods.single { it.name == "bubbleFillColor" }
     val color = fill.refs("$THEME->getSmsAccentColor($COMPOSER" + "I)J").single()
     fill.call(color, Opcode.INVOKE_STATIC, 5, 6)
