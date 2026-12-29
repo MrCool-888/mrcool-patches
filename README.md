@@ -30,7 +30,7 @@ Add `https://github.com/MrCool-888/mrcool-patches` as a patch source in Morphe M
 | [Auto-lock home screen editing](#auto-lock-home-screen-editing) | Re-locks editing after 15 minutes or when the screen turns off by default. Change these options in Smart Launcher under Settings → Home screen. | • Re-lock after (minutes)<br>• Re-lock when the screen turns off |
 | [Enable Pro](#enable-pro) | Enables app features locked behind the subscription paywall. |  |
 | [Fix Galaxy Buds3 Pro widget](#fix-galaxy-buds3-pro-widget) | Fixes widget configuration on Samsung One UI 8.5, keeps the layout in sync, and fits the Disconnected status on one line. |  |
-| [Select multiple apps](#select-multiple-apps) | Long-press an app, then tap more icons in the App page or a folder to act on them together. |  |
+| [Select multiple apps](#select-multiple-apps) | Choose Select multiple from an app’s long-press menu, then tap more icons in the App page or a folder to act on them together. |  |
 | [True app hiding](#true-app-hiding) | Adds a switch under Manage hidden apps. While enabled, the App page menu entry is hidden and a 2-second hold on the All apps title opens Hidden apps. |  |
 
 </details>
@@ -103,8 +103,10 @@ The Smart Launcher bundle selects [App page background](#app-page-background) an
 Open **Settings → App page → App page background**. **Use custom background** defaults
 to on. Turn it off to restore the launcher theme without losing your dim and blur settings.
 **Dim** and **Blur radius** both start off and follow the launcher theme until switched on.
-**Dim** sets a black overlay opacity on the App page background. While Dim is on, the App
-page uses Smart Launcher's wallpaper with a black overlay in place of the theme's tint.
+**Dim** sets an overlay opacity on the App page background. **Dim tint** chooses the
+overlay color: Black, Navy, Plum, Forest or White. Black is the default, and choosing a
+tint also turns Dim on. While Dim is on, the App page uses Smart Launcher's wallpaper with
+the tinted overlay in place of the theme's tint.
 **Blur radius** blurs Smart Launcher's wallpaper. With a blurred wallpaper theme it keeps
 the theme tint when Dim is off. With a flat or gradient theme, Blur replaces the theme
 background with the blurred wallpaper; radius zero shows the unblurred wallpaper.
@@ -114,10 +116,11 @@ If no image is available, the App page shows your wallpaper without blur, and Di
 
 ### Select multiple apps
 
-Under **Settings → App page → Select multiple apps**, turn long-press selection on or off.
-It defaults to on. With editing unlocked, long-press an app in the App page or a drawer folder
-to start selecting. The pressed app is marked. Tap more icons to add or remove them, then tap
-**Actions** in the bar at the top. Turn the switch off to restore the usual long-press menu.
+Under **Settings → App page → Select multiple apps**, turn **Show Select multiple in the app
+menu** on or off. It defaults to on. With editing unlocked, long-press an app in the App page
+or a drawer folder and choose **Select multiple**. The pressed app is marked. Tap more icons
+to add or remove them. In the bar at the top, tap **Add to Home** or **Actions**, or tap **×**
+to stop selecting. Turn the switch off to restore the usual long-press menu.
 
 - **Add to Home** copies icons to the current Home page. If the whole selection will not fit, no icons are added.
 - **Move to folder** and **New folder** move the selected apps within the drawer. **Move to category** takes them out of their current folders.

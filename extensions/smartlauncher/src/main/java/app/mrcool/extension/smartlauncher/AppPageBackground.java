@@ -48,7 +48,7 @@ public final class AppPageBackground {
     private static WeakReference<Drawable> current = new WeakReference<>(null);
     private static SharedPreferences prefs;
     private static float progress;
-    private static int dim = -1, blur = -1;
+    private static int dim = -1, blur = -1, tint;
     private static Paint source;
     private static Bitmap background;
     private static int generation;
@@ -79,6 +79,7 @@ public final class AppPageBackground {
 
     private static void refresh() {
         boolean enabled = prefs.getBoolean("backgroundEnabled", true);
+        tint = prefs.getInt("drawerTint", 0) & 0xffffff;
         dim = enabled && prefs.getBoolean("dimOverride", false) ? prefs.getInt("dim", 40) : -1;
         blur = enabled && prefs.getBoolean("blurOverride", false) ? prefs.getInt("blur", 25) : -1;
         warned = false;
@@ -116,7 +117,7 @@ public final class AppPageBackground {
             paint.setAlpha(Math.round(255 * progress));
             canvas.drawBitmap(background, null, bounds, paint);
         }
-        if (dim > 0) canvas.drawColor(Math.round(255f * dim / 100f * progress) << 24);
+        if (dim > 0) canvas.drawColor((Math.round(255f * dim / 100f * progress) << 24) | tint);
     }
 
     private static void render(Object theme, Drawable drawable, int radius, boolean keepTint, int token, String image) {
@@ -299,7 +300,21 @@ public final class AppPageBackground {
                 changes.putBoolean("backgroundEnabled", enabled);
                 controls.setVisibility(enabled ? View.VISIBLE : View.GONE);
             });
-            slider(controls, changes, "dim", "Dim", "%", 40);
+            Switch dimToggle = slider(controls, changes, "dim", "Dim", "%", 40);
+            Button color = new Button(context);
+            String[] names = {"Black", "Navy", "Plum", "Forest", "White"};
+            int[] colors = {0, 0x10264c, 0x421d45, 0x103a30, 0xffffff};
+            int savedTint = prefs.getInt("drawerTint", 0);
+            int selected = 0;
+            for (int i = 0; i < colors.length; i++) if (colors[i] == savedTint) selected = i;
+            color.setText("Dim tint · " + names[selected]);
+            color.setOnClickListener(v -> new AlertDialog.Builder(context).setTitle("Dim tint")
+                    .setItems(names, (dialog, which) -> {
+                        changes.putInt("drawerTint", colors[which]);
+                        color.setText("Dim tint · " + names[which]);
+                        dimToggle.setChecked(true);
+                    }).show());
+            controls.addView(color);
             slider(controls, changes, "blur", "Blur radius", "", 25);
             choose = new Button(context);
             updateImageButton();
@@ -313,7 +328,7 @@ public final class AppPageBackground {
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> save(changes)).show();
         }
 
-        private void slider(LinearLayout parent, SharedPreferences.Editor changes, String key,
+        private Switch slider(LinearLayout parent, SharedPreferences.Editor changes, String key,
                             String label, String unit, int initial) {
             Switch toggle = new Switch(context);
             SeekBar bar = new SeekBar(context);
@@ -337,6 +352,7 @@ public final class AppPageBackground {
             });
             parent.addView(toggle);
             parent.addView(bar);
+            return toggle;
         }
     }
 }

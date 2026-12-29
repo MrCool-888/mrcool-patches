@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Fragment;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
@@ -55,18 +54,29 @@ public final class MultipleApps {
         bar.setBackgroundColor(0xff20252b);
         bar.setClickable(true);
         Button cancel = new Button(activity);
-        cancel.setText(android.R.string.cancel);
+        cancel.setText("×");
+        cancel.setTextSize(22);
+        cancel.setContentDescription(activity.getString(android.R.string.cancel));
+        cancel.setMinWidth(0);
+        cancel.setMinimumWidth(0);
         cancel.setTextColor(0xffffffff);
         cancel.setOnClickListener(v -> finish());
-        bar.addView(cancel);
+        bar.addView(cancel, Math.round(48 * activity.getResources().getDisplayMetrics().density), -2);
         count = new TextView(activity);
         count.setGravity(Gravity.CENTER);
         count.setTextColor(0xffffffff);
         bar.addView(count, new LinearLayout.LayoutParams(0, -2, 1));
+        Button add = new Button(activity);
+        add.setText("Add to Home");
+        add.setAllCaps(false);
+        add.setTextColor(0xffffffff);
+        add.setOnClickListener(v -> showActions(true));
+        bar.addView(add);
         Button actions = new Button(activity);
         actions.setText("Actions");
+        actions.setAllCaps(false);
         actions.setTextColor(0xffffffff);
-        actions.setOnClickListener(v -> showActions());
+        actions.setOnClickListener(v -> showActions(false));
         bar.addView(actions);
     }
 
@@ -97,12 +107,12 @@ public final class MultipleApps {
 
         public void open() {
             Switch toggle = new Switch(context);
-            toggle.setText("Long-press an app to start selecting");
+            toggle.setText("Show Select multiple in the app menu");
             toggle.setChecked(enabled(context));
             int pad = Math.round(20 * context.getResources().getDisplayMetrics().density);
             toggle.setPadding(pad, pad, pad, pad);
             new AlertDialog.Builder(context).setTitle("Select multiple apps")
-                    .setMessage("Tap more apps in the drawer or a folder, then tap Actions. Turn this off to restore the usual long-press menu.")
+                    .setMessage("Long-press an app and choose Select multiple. Tap more apps in the drawer or a folder, then tap Actions.")
                     .setView(toggle).setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok, (dialog, which) ->
                             preferences(context).edit().putBoolean(ENABLED, toggle.isChecked()).apply())
@@ -163,32 +173,41 @@ public final class MultipleApps {
         }
     }
 
-    public static boolean hold(View drawer, int id) {
-        if (tap(drawer, id)) return true;
-        Context context = drawer.getContext();
-        if (!enabled(context)) return false;
-        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
-            context = ((ContextWrapper) context).getBaseContext();
+    // The patch implements the launcher's menu callback and dismisses the popup
+    // before open(). Only create the selection bar when the user chooses the item.
+    public static final class MenuAction {
+        public final Object popup;
+        private final Activity activity;
+        private final Object home;
+        private final int id;
+
+        public MenuAction(Activity activity, Object popup, Object home, int id) {
+            this.activity = activity;
+            this.popup = popup;
+            this.home = home;
+            this.id = id;
         }
-        if (!(context instanceof Activity)) return false;
-        try {
-            checkUnlocked(context);
-            Object home = Launcher034.field(context, "p0");
-            MultipleApps session = new MultipleApps((Activity) context, drawer, home);
+
+        public void open() {
+            View drawer = activity.findViewById(0x7f0a0108); // build 034 R.id.drawer
+            if (drawer == null || !drawer.isShown() || !enabled(activity)) return;
+            try {
+                checkUnlocked(activity);
+            } catch (IllegalStateException locked) {
+                Toast.makeText(activity, locked.getMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            MultipleApps session = current.get();
+            if (session == null || session.drawer != drawer) {
+                session = new MultipleApps(activity, drawer, home);
+                FrameLayout content = activity.findViewById(android.R.id.content);
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -2);
+                params.topMargin = drawer.getRootWindowInsets().getSystemWindowInsetTop();
+                content.addView(session.bar, params);
+                current = new WeakReference<>(session);
+            }
             session.selected.add(id);
-            FrameLayout content = session.activity.findViewById(android.R.id.content);
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -2);
-            params.topMargin = drawer.getRootWindowInsets().getSystemWindowInsetTop();
-            content.addView(session.bar, params);
-            current = new WeakReference<>(session);
             session.update();
-            return true;
-        } catch (IllegalStateException locked) {
-            Toast.makeText(context, locked.getMessage(), Toast.LENGTH_SHORT).show();
-            return false;
-        } catch (ReflectiveOperationException failure) {
-            Log.w("MultipleApps", "Home repository unavailable", failure);
-            return false;
         }
     }
 
@@ -218,15 +237,28 @@ public final class MultipleApps {
         icons.forEach(MultipleApps::mark);
     }
 
-    private void showActions() {
+    private void showActions(boolean addToHome) {
         LinkedHashSet<Integer> ids = new LinkedHashSet<>(selected);
         execute(() -> repository = new DrawerRepository(home), () -> {
             if (current.get() != this || !selected.equals(ids)) return;
             List<App> apps = new ArrayList<>();
             for (App app : repository.apps) if (ids.contains(app.id)) apps.add(app);
-            if (apps.size() == ids.size()) actions(apps);
-            else message("The app list changed. Select the apps again.");
+            if (apps.size() != ids.size()) message("The app list changed. Select the apps again.");
+            else if (addToHome) addToHome(apps);
+            else actions(apps);
         });
+    }
+
+    private void addToHome(List<App> apps) {
+        try {
+            List<Object> slots = DrawerRepository.placements(activity, apps.size());
+            apply(() -> repository.addToHome(activity, apps, slots), "Added to Home");
+        } catch (IllegalStateException full) {
+            message(full.getMessage());
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            Log.w("MultipleApps", "Home grid unavailable", failure);
+            message("Could not read the active Home page.");
+        }
     }
 
     private void actions(List<App> apps) {
@@ -234,15 +266,7 @@ public final class MultipleApps {
         new AlertDialog.Builder(activity).setTitle(apps.size() + " selected").setItems(choices, (dialog, which) -> {
             switch (which) {
                 case 0:
-                    try {
-                        List<Object> slots = DrawerRepository.placements(activity, apps.size());
-                        apply(() -> repository.addToHome(activity, apps, slots), "Added to Home");
-                    } catch (IllegalStateException full) {
-                        message(full.getMessage());
-                    } catch (ReflectiveOperationException | RuntimeException failure) {
-                        Log.w("MultipleApps", "Home grid unavailable", failure);
-                        message("Could not read the active Home page.");
-                    }
+                    addToHome(apps);
                     break;
                 case 1:
                     List<App> folders = repository.folders;

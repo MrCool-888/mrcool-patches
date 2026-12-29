@@ -7,7 +7,8 @@ import static app.mrcool.extension.smartlauncher.Launcher034.field;
 
 public final class AppPageJvmTest {
     record Metrics(int a, int b) {}
-    record Grid(int a, int b, List<Object> d) {}
+    record Grid(int a, int b, List<Object> d, List<Object> e) {}
+    public record PageItem(Object b) {}
     record Model(String a, int c) {}
     public record Row(int j, Integer p, Model d) {
         public String c() { return "games"; }
@@ -27,9 +28,9 @@ public final class AppPageJvmTest {
         check(opacity(false, true, 1.1f) == 1f);
 
         Metrics metrics = new Metrics(2, 2);
-        Object first = DrawerRepository.reserve(new Grid(3, 7, List.of()), metrics, 1).get(0);
-        Object elsewhere = DrawerRepository.reserve(new Grid(2, 7, List.of()), metrics, 2).get(1);
-        Grid page = new Grid(3, 7, List.of(first, elsewhere));
+        Object first = DrawerRepository.reserve(new Grid(3, 7, List.of(), List.of()), metrics, 1).get(0);
+        Object elsewhere = DrawerRepository.reserve(new Grid(2, 7, List.of(), List.of()), metrics, 2).get(1);
+        Grid page = new Grid(3, 7, List.of(elsewhere), List.of(new PageItem(field(first, "c"))));
         List<Object> slots = DrawerRepository.reserve(page, metrics, 3);
         check(slots.size() == 3);
         for (int i = 0; i < slots.size(); i++) {

@@ -125,6 +125,11 @@ final class DrawerRepository {
         for (Object occupied : (List<?>) field(state, "d")) {
             if ((int) field(occupied, "a") == screen) call(grid, "e", mark, field(occupied, "c"), true);
         }
+        // hc5.d only holds the drag hints. hc5.e is the active page adapter's
+        // list of icons and widgets, including items outside an edit session.
+        for (Object item : (List<?>) field(state, "e")) {
+            call(grid, "e", mark, get(item, "b"), true);
+        }
         List<Object> slots = new ArrayList<>();
         float[] xy = new float[2];
         for (int i = 0; i < count; i++) {
