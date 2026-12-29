@@ -123,7 +123,9 @@ public final class AppPageBackground {
             }
             main.post(() -> {
                 if (token != generation) return;
-                overlay = keepTint && !blurred;
+                // On flat and gradient themes the stock shader covers the layer.
+                // A blur override above zero replaces that theme background with the blurred wallpaper.
+                overlay = keepTint && !blurred && radius <= 0;
                 background = layer;
                 drawable.invalidateSelf();
             });

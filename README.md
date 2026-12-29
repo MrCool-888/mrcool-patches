@@ -105,7 +105,9 @@ to on. Turn it off to restore the launcher theme without losing your dim and blu
 **Dim** and **Blur radius** both start off and follow the launcher theme until switched on.
 **Dim** sets a black overlay opacity on the App page background. While Dim is on, the App
 page uses Smart Launcher's wallpaper with a black overlay in place of the theme's tint.
-**Blur radius** blurs Smart Launcher's wallpaper and keeps the theme tint when Dim is off.
+**Blur radius** blurs Smart Launcher's wallpaper. With a blurred wallpaper theme it keeps
+the theme tint when Dim is off. With a flat or gradient theme, a radius above zero replaces
+the theme background with the blurred wallpaper; radius zero keeps the theme background.
 If the wallpaper image is unavailable, the original background stays visible and the dim
 control can still darken it.
 
