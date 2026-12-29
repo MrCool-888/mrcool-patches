@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-29T17:35:50",
-  "description": "## [1.14.0-dev.8](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.7...v1.14.0-dev.8) (2026-12-29)\n\n### ✨ New Features\n\n* **SmartLauncher:** add custom App page wallpaper and direct multi-select ([52862f3](https://github.com/MrCool-888/mrcool-patches/commit/52862f3511f08de4632f3e16aa13f143b9d2d985)), closes [#39](https://github.com/MrCool-888/mrcool-patches/issues/39) [#40](https://github.com/MrCool-888/mrcool-patches/issues/40)",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.8/patches-1.14.0-dev.8.mpp",
+  "created_at": "2026-12-29T17:57:54",
+  "description": "## [1.14.0-dev.9](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.8...v1.14.0-dev.9) (2026-12-29)\n\n### ✨ New Features\n\n* **SmartLauncher:** add Dim tint and Select multiple menu action ([2b801a0](https://github.com/MrCool-888/mrcool-patches/commit/2b801a05bd9725238fd31108f939029742ce4b97))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.9/patches-1.14.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.14.0-dev.8"
+  "version": "1.14.0-dev.9"
 }

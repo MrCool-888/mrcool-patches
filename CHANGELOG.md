@@ -1,3 +1,9 @@
+## [1.14.0-dev.9](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.8...v1.14.0-dev.9) (2026-12-29)
+
+### ✨ New Features
+
+* **SmartLauncher:** add Dim tint and Select multiple menu action ([2b801a0](https://github.com/MrCool-888/mrcool-patches/commit/2b801a05bd9725238fd31108f939029742ce4b97))
+
 ## [1.14.0-dev.8](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.7...v1.14.0-dev.8) (2026-12-29)
 
 ### ✨ New Features
