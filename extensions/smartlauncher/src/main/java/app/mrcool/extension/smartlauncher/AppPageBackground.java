@@ -209,7 +209,7 @@ public final class AppPageBackground {
             ScrollView scroll = new ScrollView(context);
             scroll.addView(content);
             new AlertDialog.Builder(context).setTitle("App page background")
-                    .setMessage("Turn off the custom background to use the launcher theme and keep your settings.")
+                    .setMessage("Turn off the custom background to use the launcher theme and keep your settings. Blur also needs Smart Launcher to read your wallpaper. If Blur does not change the background, allow Photos and media or All files access for Smart Launcher in Android settings.")
                     .setView(scroll).setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                         changes.apply();
