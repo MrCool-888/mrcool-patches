@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-29T00:41:21",
-  "description": "## [1.14.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.4...v1.14.0-dev.5) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** show wallpaper with Blur on and load fallback wallpaper ([8c673b8](https://github.com/MrCool-888/mrcool-patches/commit/8c673b8304214f2252d92cf016bf429dd8f472ba))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.5/patches-1.14.0-dev.5.mpp",
+  "created_at": "2026-12-29T00:55:29",
+  "description": "## [1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.5...v1.14.0-dev.6) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** explain Blur wallpaper access in the background dialog ([c75b1e5](https://github.com/MrCool-888/mrcool-patches/commit/c75b1e5fa691bdae5be604a42ae05087ff14b1d5))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.6/patches-1.14.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.14.0-dev.5"
+  "version": "1.14.0-dev.6"
 }

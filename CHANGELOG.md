@@ -1,3 +1,9 @@
+## [1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.5...v1.14.0-dev.6) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** explain Blur wallpaper access in the background dialog ([c75b1e5](https://github.com/MrCool-888/mrcool-patches/commit/c75b1e5fa691bdae5be604a42ae05087ff14b1d5))
+
 ## [1.14.0-dev.5](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.4...v1.14.0-dev.5) (2026-12-29)
 
 ### 🐛 Bug Fixes
