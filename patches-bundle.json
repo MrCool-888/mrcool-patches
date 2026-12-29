@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-29T00:55:29",
-  "description": "## [1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.5...v1.14.0-dev.6) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** explain Blur wallpaper access in the background dialog ([c75b1e5](https://github.com/MrCool-888/mrcool-patches/commit/c75b1e5fa691bdae5be604a42ae05087ff14b1d5))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.6/patches-1.14.0-dev.6.mpp",
+  "created_at": "2026-12-29T17:09:34",
+  "description": "## [1.14.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.6...v1.14.0-dev.7) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **OpenBubbles:** match RCS reaction badges and picker to the selected bubble color ([404a91e](https://github.com/MrCool-888/mrcool-patches/commit/404a91e9bca6a2b40d5136563ebc48e18e11da33))\n* **OpenBubbles:** restart cancelled keyboard sessions on tap and keep the message cursor visible ([7b952c7](https://github.com/MrCool-888/mrcool-patches/commit/7b952c73cc21a79131c5c824caf0beda5aa6764c))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.7/patches-1.14.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.14.0-dev.6"
+  "version": "1.14.0-dev.7"
 }

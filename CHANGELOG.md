@@ -1,3 +1,10 @@
+## [1.14.0-dev.7](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.6...v1.14.0-dev.7) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **OpenBubbles:** match RCS reaction badges and picker to the selected bubble color ([404a91e](https://github.com/MrCool-888/mrcool-patches/commit/404a91e9bca6a2b40d5136563ebc48e18e11da33))
+* **OpenBubbles:** restart cancelled keyboard sessions on tap and keep the message cursor visible ([7b952c7](https://github.com/MrCool-888/mrcool-patches/commit/7b952c73cc21a79131c5c824caf0beda5aa6764c))
+
 ## [1.14.0-dev.6](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.5...v1.14.0-dev.6) (2026-12-29)
 
 ### 🐛 Bug Fixes
