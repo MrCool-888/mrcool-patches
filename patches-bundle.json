@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T23:20:46",
-  "description": "## [1.14.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.2...v1.14.0-dev.3) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** register App page panel before int parameter reuse ([ec5b99b](https://github.com/MrCool-888/mrcool-patches/commit/ec5b99b86daf88a4c066076cc6baf484d789bda1))",
-  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.3/patches-1.14.0-dev.3.mpp",
+  "created_at": "2026-12-29T00:12:05",
+  "description": "## [1.14.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.3...v1.14.0-dev.4) (2026-12-29)\n\n### 🐛 Bug Fixes\n\n* **SmartLauncher:** capture overlay flag before background lambda ([1bace92](https://github.com/MrCool-888/mrcool-patches/commit/1bace92d20a26af9bde1bc2e2e7d49486606024f))\n* **SmartLauncher:** show blurred wallpaper on flat and gradient themes ([c13f78e](https://github.com/MrCool-888/mrcool-patches/commit/c13f78ecb7eeb14c90a6f72d53e7a35738d2d49a))",
+  "download_url": "https://github.com/MrCool-888/mrcool-patches/releases/download/v1.14.0-dev.4/patches-1.14.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.14.0-dev.3"
+  "version": "1.14.0-dev.4"
 }

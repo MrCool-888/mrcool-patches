@@ -1,3 +1,10 @@
+## [1.14.0-dev.4](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.3...v1.14.0-dev.4) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **SmartLauncher:** capture overlay flag before background lambda ([1bace92](https://github.com/MrCool-888/mrcool-patches/commit/1bace92d20a26af9bde1bc2e2e7d49486606024f))
+* **SmartLauncher:** show blurred wallpaper on flat and gradient themes ([c13f78e](https://github.com/MrCool-888/mrcool-patches/commit/c13f78ecb7eeb14c90a6f72d53e7a35738d2d49a))
+
 ## [1.14.0-dev.3](https://github.com/MrCool-888/mrcool-patches/compare/v1.14.0-dev.2...v1.14.0-dev.3) (2026-12-28)
 
 ### 🐛 Bug Fixes
